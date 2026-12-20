@@ -1,0 +1,14 @@
+"""Refresh the checked-in browser hints with python export_web.py."""
+import json
+from pathlib import Path
+from bt_v11_doctor import catalogs, rules as r
+
+index = json.loads(catalogs.BUNDLE.read_bytes())
+hints = {}
+for table, number, prefix in [(r.SYMBOLS, None, "bt."), (r.MG, 12, "mg."),
+                              (r.READS, 14, "sub."), (r.WRITES, 14, "sub."),
+                              (r.ENV, 16, ""), (["mock=True"], 8, "")]:
+    for key in table:
+        item = r.advice(number or table[key], key, index)
+        hints[prefix + key] = [item[k] for k in ("id", "reason", "replacement", "check")]
+Path("docs/rules.js").write_text("const hints = " + json.dumps(hints, indent=2) + ";\n", encoding="utf8")

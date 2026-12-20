@@ -1,0 +1,70 @@
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from . import __version__, actions, mcp, report
+from .scan import scan
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(prog="bt-v11-doctor")
+    parser.add_argument("--version", action="version", version=__version__)
+    commands = parser.add_subparsers(dest="cmd", required=True)
+    doctor = commands.add_parser("doctor", help="Inspect the current SDK environment")
+    doctor.add_argument("path", nargs="?", default=".")
+    doctor.add_argument("--json", action="store_true")
+    check = commands.add_parser("scan", help="Analyze files without importing a project")
+    check.add_argument("path")
+    check.add_argument("--format", choices=("text", "json", "html"), default="text")
+    check.add_argument("--live-rpc", action="store_true")
+    check.add_argument("--sync-catalog", action="store_true")
+    check.add_argument("--output", "-o", type=Path)
+    fix = commands.add_parser("fix", help="Preview redacted mechanical edits")
+    fix.add_argument("path")
+    mode = fix.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--apply", action="store_true")
+    tasks = commands.add_parser("tasks", help="Generate Markdown and JSON worklists")
+    tasks.add_argument("path")
+    tasks.add_argument("--out", type=Path)
+    server = commands.add_parser("mcp", help="Run a read-only stdio server")
+    server.add_argument("--root", default=".")
+    args = parser.parse_args()
+    try:
+        if args.cmd == "mcp":
+            return mcp.serve(args.root)
+        if args.cmd == "doctor":
+            data = actions.doctor(args.path)
+            if args.json:
+                print(json.dumps(data, indent=2))
+            else:
+                print(data["status"])
+                for key, value in data.items():
+                    if key != "status":
+                        print(key, json.dumps(value, ensure_ascii=False))
+        if args.cmd == "scan":
+            data = scan(args.path, args.sync_catalog, args.live_rpc)
+            content = report.render(data, args.format, not args.output and sys.stdout.isatty()
+                                    and "NO_COLOR" not in os.environ)
+            if args.output:
+                with args.output.open("x", encoding="utf8") as f:
+                    f.write(content + "\n")
+            else:
+                print(content)
+        if args.cmd == "fix":
+            print("APPLIED" if args.apply else "PREVIEW")
+            print(actions.fix(args.path, args.apply), end="")
+        if args.cmd == "tasks":
+            print(actions.tasks(args.path, args.out), "tasks in MIGRATION_TASKS.md and MIGRATION_TASKS.json")
+    except FileExistsError:
+        parser.exit(2, "Output exists. Choose a new destination.\n")
+    except (ValueError, OSError, RuntimeError):
+        parser.exit(2, "Cannot complete operation. Check paths, permissions and concurrent edits.\n")
+
+
+if __name__ == "__main__":
+    main()

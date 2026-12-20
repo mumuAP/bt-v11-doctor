@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "bt-v11-doctor": {
+      "command": "bt-v11-doctor",
+      "args": [
+        "mcp",
+        "--root",
+        "C:/path/to/your/subnet"
+      ]
+    }
+  }
+}

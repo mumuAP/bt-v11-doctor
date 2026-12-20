@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bt-v11-doctor"
+version = "0.1.0"
+description = "Offline-first migration checks for Bittensor v11"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+bt-v11-doctor = "bt_v11_doctor.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/mumuAP/bt-v11-doctor"
+Demo = "https://mumuap.github.io/bt-v11-doctor/"
+
+[tool.setuptools]
+packages = ["bt_v11_doctor"]
+
+[tool.setuptools.package-data]
+bt_v11_doctor = ["catalog/snapshot.json"]

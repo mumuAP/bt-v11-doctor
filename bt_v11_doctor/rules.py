@@ -1,0 +1,124 @@
+"""Evidence-backed rules shared by the CLI and MCP."""
+DOC = "https://www.bittensor.com/docs/migration"
+ENV = {"BT_SUBTENSOR_NETWORK": "BT_NETWORK", "BT_WALLET_NAME": "BT_WALLET"}
+PACKAGES = ("bittensor-cli", "bittensor-wallet")
+ORDER = ("Uninstall bittensor-cli and bittensor-wallet BEFORE installing bittensor>=11. "
+         "Removing the CLI afterwards deletes btcli. Repair with pip install "
+         "--force-reinstall --no-deps 'bittensor>=11'.")
+NETWORK = ["Axon", "Dendrite", "Synapse", "StreamingSynapse", "SubnetsAPI", "Tensor"]
+SYMBOLS = {**{name: i for i, name in enumerate(NETWORK, 1)},
+           "AsyncSubtensor": 7, "get_async_subtensor": 7, "MockSubtensor": 8,
+           "weight_utils": 9, "Config": 10, "config": 10, "add_args": 10,
+           "logging": 11, "Metagraph": 12, "ExtrinsicResponse": 13, "Keypair": 15}
+MG = {"S": "[n.total_stake for n in mg]", "I": "[n.incentive for n in mg]",
+      "D": "[n.dividends for n in mg]", "C": "[n.consensus for n in mg]",
+      "axons": "[n.axon for n in mg]", "W": "sub.weights.weights(netuid=...)",
+      "B": "sub.weights.bonds(netuid=...)", "sync": "sub.subnets.metagraph(netuid, block=...)",
+      "save": "Persist mg.raw explicitly.", "load": "Read your own persisted mg.raw snapshot.",
+      "Metagraph": "sub.subnets.metagraph(netuid)"}
+
+# Catalog read name, spelling in the migration guide.
+READS = {
+    "get_balance": ("balance", "balances.get"), "get_balances": ("balances", "balances.get_many"),
+    "get_stake": ("stake", "staking.get"), "get_stake_for_coldkey": ("stake_for_coldkey", "staking.for_coldkey"),
+    "all_subnets": ("subnets", "subnets.all"), "get_subnets": ("subnets", "subnets.all"),
+    "get_all_subnets_info": ("subnets", "subnets.all"), "get_all_subnets_netuid": ("subnets", "subnets.all"),
+    "get_total_subnets": ("subnets", "subnets.all"), "subnet": ("subnet", "subnets.subnet"),
+    "get_subnet_info": ("subnet", "subnets.subnet"), "metagraph": ("metagraph", "subnets.metagraph"),
+    "get_metagraph": ("metagraph", "subnets.metagraph"), "neurons": ("neurons", "neurons.all"),
+    "neurons_lite": ("neurons", "neurons.all"), "get_uid_for_hotkey_on_subnet": ("uid", "neurons.uid"),
+    "is_hotkey_registered": ("uid", "neurons.uid"), "get_subnet_price": ("alpha_price", "prices.alpha_price"),
+    "get_subnet_prices": ("alpha_prices", "prices.alpha_prices"),
+    "get_block_hash": ("block_info", "block_info"), "get_block_info": ("block_info", "block_info"),
+    "get_timestamp": ("timestamp", "timestamp"), "get_current_block": ("", "block"),
+}
+for namespace, names in {
+    "subnets": "subnet_hyperparameters subnet_registration_cost mechanism_count mechanism_emission_split commit_reveal_enabled",
+    "neurons": "netuids_for_hotkey hotkey_owner owned_hotkeys",
+    "delegation": "delegates delegated delegate_take children parents",
+    "identity": "commitment", "weights": "weights bonds timelocked_weight_commits",
+    "hyperparameters": "difficulty immunity_period min_allowed_weights max_weight_limit weights_rate_limit",
+    "epochs": "blocks_since_last_step blocks_until_next_epoch next_epoch_start_block",
+}.items():
+    for name in names.split():
+        for prefix in ("", "get_"):
+            READS[prefix + name] = (name, namespace + "." + name)
+
+WRITES = {name: "".join(p.title() for p in name.split("_")) for name in (
+    "add_stake remove_stake set_weights transfer serve_axon register_subnet root_register "
+    "burned_register swap_stake move_stake transfer_stake set_auto_stake unstake_all "
+    "commit_weights reveal_weights set_identity set_subnet_identity set_children "
+    "start_call lock_stake move_lock set_take add_proxy remove_proxy").split()}
+WRITES.update(unstake="RemoveStake", register="BurnedRegister",
+              add_stake_multiple="Batch", unstake_multiple="Batch")
+
+GUIDANCE = {
+    7: ("Separate async client removed", "async with bt.Subtensor() as client: ..."),
+    8: ("Mock backend removed", "Use a Docker localnet or simnet for integration tests."),
+    9: ("Legacy weight preprocessing removed", "Pass float weights directly to bt.SetWeights."),
+    10: ("SDK argument parsing removed", "Own argparse in the application and pass explicit constructor arguments."),
+    11: ("SDK logger removed", "Import logging and use logging.getLogger(__name__). Review custom levels and handlers."),
+    12: ("Metagraph is a snapshot", "sub.subnets.metagraph(netuid)"),
+    13: ("Transaction result changed", "Use ExtrinsicResult and inspect result.error.code and result.error.remediation on failure."),
+    14: ("Flat client API removed", "Use typed reads or plan an intent."),
+    15: ("No top-level Keypair export", "Obtain the appropriate keypair from bittensor.wallet.Wallet."),
+    16: ("Environment variable renamed", "Use the v11 variable."),
+    17: ("CLI and wallet are bundled", ORDER),
+    18: ("Dependency excludes v11", "Review constraints, use bittensor>=11 and regenerate the lockfile."),
+}
+for i, (name, action) in enumerate(zip(NETWORK, (
+        "Host an HTTP service.", "Use an HTTP client.", "Define request and response schemas.",
+        "Stream via SSE or WebSockets.", "Own the HTTP endpoints.", "Use framework serialization.")), 1):
+    GUIDANCE[i] = (name + " removed", action + " For HTTP use bt.http_auth.sign and "
+                   "bt.http_auth.verify. Advertise the service with bt.ServeAxon.")
+
+
+def advice(number, symbol, index):
+    reason, replacement = GUIDANCE[number]
+    check = {"status": "guide-only"}
+    target = ""
+    if number <= 6 or number == 9:
+        target = "ServeAxon" if number <= 6 else "SetWeights"
+    if number == 12:
+        replacement = MG[symbol]
+    if number == 13:
+        check = {"status": "reference", "error_codes": len(index["codes"]),
+                 "chain_errors": len(index["chain_errors"])}
+    if number == 14 and symbol in WRITES:
+        target = WRITES[symbol]
+        replacement = (f"intent = bt.{target}(...). Inspect client.plan(intent, wallet) "
+                       "and review units and limits before client.execute(intent, wallet).")
+        if symbol in ("add_stake", "unstake", "transfer"):
+            replacement += " Preserve limit or transfer-all semantics with the corresponding variant."
+    if target:
+        check = {"expected": "bt." + target,
+                 "status": "verified" if "bt." + target in index["intents"].values() else "missing"}
+    read = READS.get(symbol) if number == 14 else None
+    if number == 12 and symbol in ("W", "B", "sync", "Metagraph"):
+        read = READS[{"W": "weights", "B": "bonds"}.get(symbol, "metagraph")]
+    if read:
+        name, path = read
+        expected = "sub." + path
+        if number == 14:
+            replacement = expected + ("(...)" if name else "")
+        if name:
+            actual = index["reads"].get(name)
+            state = ("missing" if actual is None else "name-only" if not actual else
+                     "verified" if actual == expected else "review")
+            check = {"status": state, "read": name, "expected": expected, "catalog": actual}
+    if number == 16:
+        replacement = ENV[symbol]
+    return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16) else "error",
+                symbol=symbol, reason=reason, replacement=replacement, docs=DOC, check=check)
+
+
+def lookup(query, index):
+    key = query.strip().split("(")[0].split(".")[-1].replace("_wallet", "-wallet")
+    for table, number in ((SYMBOLS, None), (MG, 12), (READS, 14), (WRITES, 14),
+                          (ENV, 16), (PACKAGES, 17), (["bittensor"], 18), (["mock=True"], 8)):
+        if key in table:
+            return advice(number or SYMBOLS[key], key, index)
+    for name in ("codes", "chain_errors"):
+        if key in index[name]:
+            return {"error": key, "catalog": name, "docs": "https://www.bittensor.com/docs/errors"}
+    return {"status": "unknown", "docs": DOC}

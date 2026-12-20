@@ -1,0 +1,214 @@
+"""Never import, execute, or reproduce project source in reports."""
+import ast
+import os
+import re
+import stat
+import warnings
+from collections import Counter
+from pathlib import Path
+
+from . import catalogs, rules as r
+
+IGNORE = {".git", ".venv", "venv", "__pycache__", "node_modules", "build", "dist", ".tox", ".local"}
+PACKAGE = re.compile(r"(?<![\w.-])bittensor[-_](cli|wallet)(?![\w.-])", re.I)
+ENV = re.compile(r"\b(" + "|".join(r.ENV) + r")\b")
+DEP = re.compile(r"""(?<![\w.-])bittensor(?![\w.-])(?:\[[^\]]*\])?\s*(?:=\s*["']\s*)?\(?\s*([^"'#;\n\])]{1,100})""", re.I)
+SPEC = re.compile(r"(===?|~=|<=?|>=?|!=|\^|~)?\s*(\d+)((?:\.[\d*]+)*)")
+TEXT = re.compile(r"\b(?:bt|bittensor)\.(\w+)|\b(?:sub|subtensor|client)\.(\w+)\s*\(|\b(?:mg|metagraph)\.(\w+)")
+
+
+def pinned(line):
+    for match in DEP.finditer(line):
+        specs = match[1].strip().split(",")
+        for part in specs:
+            parsed = SPEC.match(part.strip())
+            if not parsed:
+                break
+            op, major, minor = parsed.groups()
+            major = int(major)
+            if op in ("!=", ">", ">="):
+                continue
+            if major < 11 or (op == "<" and major == 11 and all(int(p) == 0 for p in minor.split(".") if p.isdigit())):
+                return True
+    return False
+
+
+def manifest(path):
+    return path.match("requirements*.txt") or path.name == "pyproject.toml"
+
+
+def linked(path):
+    # Also skip Windows directory junctions on Python versions before is_junction.
+    return path.is_symlink() or bool(getattr(path.lstat(), "st_file_attributes", 0)
+                                     & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def files(root, errors):
+    def problem(_):
+        errors.append({"file": ".", "reason": "inaccessible directory"})
+    if not root.exists() or linked(root):
+        raise ValueError("Expected a readable path")
+    if root.is_file():
+        yield root
+        return
+    for base, dirs, names in os.walk(root, onerror=problem):
+        dirs[:] = sorted(d for d in dirs if d not in IGNORE and not linked(Path(base) / d))
+        for name in sorted(names):
+            p = Path(base) / name
+            if (manifest(p) or name.startswith(("Dockerfile", ".env")) or
+                    name.lower() == "readme.md" or p.suffix in (".py", ".sh", ".bash", ".zsh", ".ps1")):
+                if p.is_file() and not linked(p):
+                    yield p
+
+
+def dotted(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return dotted(node.value) + "." + node.attr
+    if isinstance(node, (ast.Await, ast.Call)):
+        return dotted(node.value if isinstance(node, ast.Await) else node.func)
+    return ""
+
+
+def python_hits(source, emit):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tree = ast.parse(source)
+    aliases = {"bt": "bittensor", "bittensor": "bittensor"}
+    clients = {"sub", "subtensor", "client", "st"}
+    graphs = {"mg", "metagraph"}
+    nodes = list(ast.walk(tree))
+
+    called = {id(n.func) for n in nodes if isinstance(n, ast.Call)}
+
+    def resolve(node):
+        first, dot, rest = dotted(node).partition(".")
+        return aliases.get(first, first) + dot + rest
+
+    def sdk(path, line):
+        parts = path.split(".")
+        name = parts[-1]
+        if parts[0] in ("bittensor_wallet", "bittensor_cli"):
+            emit(17, parts[0].replace("_", "-"), line)
+        elif parts[0] == "bittensor":
+            if "weight_utils" in parts:
+                emit(9, "weight_utils", line)
+            elif name in r.SYMBOLS:
+                emit(r.SYMBOLS[name], name, line)
+
+    for n in nodes:
+        if isinstance(n, (ast.ImportFrom, ast.Import)):
+            for item in n.names:
+                name = ((n.module or "") + "." + item.name if isinstance(n, ast.ImportFrom)
+                        else item.name)
+                local = item.asname or item.name.split(".")[0]
+                aliases[local] = name if item.asname or isinstance(n, ast.ImportFrom) else local
+                sdk(name, item.lineno)
+    for n in nodes:
+        if isinstance(n, (ast.Assign, ast.AnnAssign, ast.withitem, ast.arg)):
+            if isinstance(n, ast.withitem):
+                value, targets = n.context_expr, [n.optional_vars]
+            elif isinstance(n, ast.arg):
+                value, targets = n.annotation, [ast.Name(id=n.arg)]
+            else:
+                value = n.value if n.value else getattr(n, "annotation", None)
+                targets = n.targets if isinstance(n, ast.Assign) else [n.target]
+            kind = resolve(value).split(".")[-1]
+            for target in targets:
+                if kind in ("Subtensor", "AsyncSubtensor", "MockSubtensor", "subtensor"):
+                    clients.add(dotted(target))
+                if kind in ("metagraph", "Metagraph"):
+                    graphs.add(dotted(target))
+    for n in nodes:
+        if isinstance(n, ast.Attribute):
+            line = n.end_lineno or n.lineno
+            path = resolve(n)
+            if not isinstance(n.value, (ast.Call, ast.Await)):
+                sdk(path, line)
+            base = dotted(n.value)
+            last = base.split(".")[-1]
+            # Only the direct receiver counts. sub.weights.weights is already namespaced.
+            if base in clients or last in ("subtensor", "Subtensor", "AsyncSubtensor"):
+                if n.attr in r.READS or n.attr in r.WRITES:
+                    if n.attr not in ("weights", "neurons") or id(n) in called:
+                        emit(14, n.attr, line)
+            if (base in graphs or last in ("metagraph", "Metagraph")) and n.attr in r.MG:
+                emit(12, n.attr, line)
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+            if n.id not in aliases and n.id in ("AsyncSubtensor", "MockSubtensor", "ExtrinsicResponse"):
+                emit(r.SYMBOLS[n.id], n.id, n.lineno)
+        elif isinstance(n, ast.Call):
+            if resolve(n.func).split(".")[-1] in ("Subtensor", "AsyncSubtensor", "Wallet", "subtensor"):
+                for kw in n.keywords:
+                    if kw.arg == "mock" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
+                        emit(8, "mock=True", kw.lineno)
+                    if kw.arg == "config":
+                        emit(10, "Config", kw.lineno)
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+            for i, line in enumerate(n.value.splitlines()):
+                for name in ENV.findall(line):
+                    emit(16, name, n.lineno + i)
+
+
+def text_hits(source, emit, dependencies=False):
+    for i, raw in enumerate(source.splitlines(), 1):
+        line = raw.split("#", 1)[0]
+        if not dependencies:
+            for name in ENV.findall(line):
+                emit(16, name, i)
+        for name in PACKAGE.findall(line):
+            emit(17, "bittensor-" + name.lower(), i)
+        if pinned(line):
+            emit(18, "bittensor", i)
+        if dependencies:
+            continue
+        for sym, method, attr in TEXT.findall(line):
+            if sym in r.SYMBOLS:
+                emit(r.SYMBOLS[sym], sym, i)
+            if method in r.READS or method in r.WRITES:
+                emit(14, method, i)
+            if attr in r.MG:
+                emit(12, attr, i)
+        if re.search(r"\bbittensor\.utils\.weight_utils\b", line):
+            emit(9, "weight_utils", i)
+        if re.search(r"\bSubtensor\(.*\bmock\s*=\s*True\b", line):
+            emit(8, "mock=True", i)
+        if re.search(r"--(?:subtensor\.network|wallet\.name)\b", line):
+            emit(10, "add_args", i)
+
+
+def scan(path, sync=False, live=False, dependencies=False):
+    root = Path(path)
+    index, source = catalogs.load(sync)
+    findings, errors = [], []
+    count = 0
+    for file in files(root, errors):
+        if dependencies and not manifest(file):
+            continue
+        count += 1
+        rel = file.relative_to(root).as_posix() if file != root else root.name
+        hits = set()
+
+        def emit(number, symbol, line):
+            hits.add((line, number, symbol))
+
+        try:
+            if file.stat().st_size > 4_000_000:
+                raise ValueError()
+            content = file.read_bytes().decode("utf-8-sig")
+            if file.suffix == ".py":
+                python_hits(content, emit)
+            else:
+                text_hits(content, emit, dependencies)
+        except (ValueError, OSError, SyntaxError, RecursionError, OverflowError) as exc:
+            errors.append(dict(file=rel, line=getattr(exc, "lineno", None),
+                               reason="unreadable, oversized or invalid syntax"))
+        for line, number, symbol in sorted(hits):
+            findings.append(dict(file=rel, line=line, **r.advice(number, symbol, index)))
+    counts = Counter(f["severity"] for f in findings)
+    blocked = errors or not count or any(f["id"] in ("BTV11-017", "BTV11-018") for f in findings)
+    return dict(status="BLOCKED" if blocked else "NEEDS-MIGRATION" if findings else "READY",
+                files=count, counts=dict(counts), findings=findings, issues=errors,
+                catalog=dict(source=source, utc=index["utc"], **{k: len(index[k]) for k in catalogs.KEYS}),
+                runtime=catalogs.runtime(live))

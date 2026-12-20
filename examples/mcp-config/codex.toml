@@ -1,0 +1,3 @@
+[mcp_servers.bt_v11_doctor]
+command = "bt-v11-doctor"
+args = ["mcp", "--root", "C:/path/to/your/subnet"]

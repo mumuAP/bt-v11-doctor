@@ -11,7 +11,7 @@ from importlib import metadata
 from pathlib import Path
 from urllib.parse import quote
 
-from . import rules as r
+from . import edits, legacy, rules as r
 from .scan import files, linked, scan
 
 
@@ -31,8 +31,10 @@ def doctor(path="."):
                                   "WSL_DISTRO_NAME" in os.environ)
     packages = {name: version(name) for name in ("bittensor", *r.PACKAGES)}
     cli = bool(shutil.which("btcli"))
-    env = {k: v for k, v in r.ENV.items() if k in os.environ}
-    deps = scan(path, dependencies=True)
+    env = {key: r.ENV[key] for name in os.environ if (key := legacy.env_key(name))}
+    code = scan(path)
+    deps = [f for f in code["findings"] if f["id"] in
+            ("BTV11-017", "BTV11-018", "BTV11-025", "BTV11-026")]
     problems = []
     if system == "Windows":
         problems.append("The v11 SDK requires WSL on Windows. PowerShell: wsl --status, "
@@ -41,18 +43,22 @@ def doctor(path="."):
                         "and install the SDK in a Linux virtual environment.")
     if not (3, 10) <= sys.version_info[:2] <= (3, 14):
         problems.append("Use Python 3.10 through 3.14 for v11.")
-    if any(packages[p] for p in r.PACKAGES) or any(
-            f["id"] == "BTV11-017" for f in deps["findings"]):
+    if any(packages[p] for p in r.PACKAGES):
         problems.append(r.ORDER)
     if (packages["bittensor"] or "").split(".")[0] != "11":
         problems.append("Install or verify Bittensor v11 in the target SDK environment.")
     if not cli:
         problems.append("btcli missing from PATH. Check virtual environment activation.")
-    return dict(status="BLOCKED" if problems or deps["issues"] or deps["findings"] else
-                "NEEDS-MIGRATION" if env else "READY", system=system, wsl=wsl,
-                python=platform.python_version(), packages=packages, btcli=cli,
-                renamed_variables=env, actions=problems, dependencies=deps["findings"],
-                issues=deps["issues"], docs=r.DOC)
+    states = [(any(packages[p] for p in r.PACKAGES), "LEGACY_PACKAGES"),
+              (not (3, 10) <= sys.version_info[:2] <= (3, 14), "UNSUPPORTED_PYTHON"),
+              (not packages["bittensor"], "MISSING_SDK"),
+              ((packages["bittensor"] or "").split(".")[0] != "11", "OUTDATED_SDK"),
+              (system == "Windows", "NEEDS_WSL"), (not cli, "MISSING_CLI"), (env, "LEGACY_ENV")]
+    status = next((label for condition, label in states if condition), "READY")
+    details = dict(system=system, wsl=wsl, python=platform.python_version(), packages=packages,
+                   btcli=cli, renamed_variables=env, actions=problems)
+    return dict(status=code["status"], code=code, environment=dict(status=status, **details),
+                dependencies=deps, issues=code["issues"], docs=r.DOC, **details)
 
 
 def edit_plan(path, text):
@@ -66,7 +72,7 @@ def edit_plan(path, text):
         keys = [re.match(r"^(\s*(?:export\s+)?)(\w+)(?=\s*=)", line) for line in lines]
         names = [m[2] for m in keys if m]
         for i, match in enumerate(keys):
-            if match and match[2] in r.ENV:
+            if match and match[2] in ("BT_WALLET_NAME", "BT_SUBTENSOR_NETWORK"):
                 old = match[2]
                 new = r.ENV[old]
                 if names.count(old) == 1 and new not in names and text.count(old) == 1:
@@ -83,6 +89,8 @@ def edit_plan(path, text):
 
 
 def replace_file(path, before, after):
+    if any(linked(p) for p in (path, *path.absolute().parents)):
+        raise ValueError("linked path")
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
         name = Path(tmp.name)
     try:
@@ -98,40 +106,68 @@ def replace_file(path, before, after):
 def fix(path, apply=False):
     root = Path(path)
     report = scan(root)
-    output = []
+    output, covered = [], set()
+    applied = redacted = 0
+    findings = report["findings"]
     for file in files(root, []):
-        if not (file.match("requirements*.txt") or file.name.startswith(".env")):
-            continue
         rel = file.relative_to(root).as_posix() if file != root else root.name
         if any(e["file"] == rel for e in report["issues"]):
             continue
+        py = file.suffix.lower() == ".py"
+        env = file.name.startswith(".env")
+        if not (env or py or file.match("requirements*.txt")):
+            continue
+        if not py and not env and (report["issues"] or any(
+                f["id"] in ("BTV11-018", "BTV11-026") for f in findings)):
+            continue
+        if linked(file) or not file.resolve().is_relative_to(root.resolve()):
+            raise ValueError("outside root")
         before = file.read_bytes()
         bom = b"\xef\xbb\xbf" if before.startswith(b"\xef\xbb\xbf") else b""
-        lines, edits = edit_plan(file, before.decode("utf-8-sig"))
-        if not edits:
-            continue
-        # Diff only the changed identifiers. Even adjacent lines may contain credentials.
-        masked = ["\n"] * len(lines)
+        text = before.decode("utf-8-sig")
+        masked = [f"line {i}\n" for i in range(len(text.splitlines()))]
         updated = masked.copy()
-        for i, (old, new) in edits.items():
-            suffix = "=<redacted>\n" if file.name.startswith(".env") else "\n"
-            masked[i], updated[i] = old + suffix, new + suffix
-            lines[i] = lines[i].replace(old, new, 1)
+        if py:
+            plan = edits.logging_plan(text)
+            if not plan:
+                continue
+            after, spans, insertion = plan
+            for i, _, _, name in spans:
+                masked[i] = name + ".<redacted>\n"
+                updated[i] = "logging.<redacted>\n"
+                covered.add((rel, i + 1, "BTV11-011"))
+            if insertion is not None:
+                updated.insert(insertion, "import logging\n")
+            applied += len(spans)
+            redacted += len(spans)
+        else:
+            lines, changes = edit_plan(file, text)
+            if not changes:
+                continue
+            for i, (old, new) in changes.items():
+                suffix = "=<redacted>\n" if env else "\n"
+                masked[i], updated[i] = old + suffix, new + suffix
+                lines[i] = lines[i].replace(old, new, 1)
+                covered.add((rel, i + 1, "BTV11-016" if env else "BTV11-017"))
+                applied += 1
+                redacted += int(env)
+            after = "".join(lines).encode("utf-8")
         output.extend(difflib.unified_diff(masked, updated, "a/" + rel, "b/" + rel, n=0))
         if apply:
-            replace_file(file, before, bom + "".join(lines).encode("utf8"))
-    if not output:
-        output.append("No unambiguous mechanical edits.\n")
-    for f in report["findings"]:
+            replace_file(file, before, bom + after)
+    skipped = [f for f in findings if (f["file"], f["line"], f["id"]) not in covered]
+    for f in skipped:
         if f["id"] in ("BTV11-011", "BTV11-017", "BTV11-018"):
             output.append(f"# Review {f['file']}:{f['line']} {f['replacement']}\n")
     if report["issues"]:
         output.append("# Incomplete scan. Review scan issues before continuing.\n")
+    label = "applied" if apply else "would_apply"
+    output.append(f"{label}={applied} skipped_manual_review={len(skipped)} redacted_secrets={redacted}\n")
     return "".join(output)
 
 
 def priority(f):
-    if f["id"] in ("BTV11-017", "BTV11-018"):
+    if f["severity"] == "error" and f["id"] in ("BTV11-017", "BTV11-018", "BTV11-026"):
         return "P0"
     return "P1" if f["severity"] == "error" else "P2"
 

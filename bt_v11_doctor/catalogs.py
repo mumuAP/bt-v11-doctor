@@ -17,7 +17,7 @@ KEYS = ("reads", "intents", "codes", "chain_errors")
 def request(url, body=None, timeout=15):
     payload = json.dumps(body).encode() if body else None
     req = urllib.request.Request(url, data=payload, headers={
-        "User-Agent": "bt-v11-doctor/0.1", "Content-Type": "application/json"})
+        "User-Agent": "bt-v11-doctor/0.2", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.loads(response.read(8_000_000))
 

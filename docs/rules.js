@@ -147,6 +147,30 @@ const hints = {
       "status": "guide-only"
     }
   ],
+  "bt.Keyfile": [
+    "BTV11-015",
+    "No top-level Keyfile export",
+    "Use bittensor.keyfiles.Keyfile. Keypairs come from the wallet.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "bt.BalanceUnitMismatchError": [
+    "BTV11-023",
+    "Balance API changed",
+    "Use bt.UnitMismatchError.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "bt.BalanceTypeError": [
+    "BTV11-023",
+    "Balance API changed",
+    "Use TypeError.",
+    {
+      "status": "guide-only"
+    }
+  ],
   "mg.S": [
     "BTV11-012",
     "Metagraph is a snapshot",
@@ -1301,7 +1325,7 @@ const hints = {
   ],
   "BT_SUBTENSOR_NETWORK": [
     "BTV11-016",
-    "Environment variable renamed",
+    "Legacy environment variable",
     "BT_NETWORK",
     {
       "status": "guide-only"
@@ -1309,8 +1333,64 @@ const hints = {
   ],
   "BT_WALLET_NAME": [
     "BTV11-016",
-    "Environment variable renamed",
+    "Legacy environment variable",
     "BT_WALLET",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BT_SUBTENSOR_CHAIN_ENDPOINT": [
+    "BTV11-016",
+    "Legacy environment variable",
+    "Pass a ws:// URL as the network. BT_CHAIN_ENDPOINT overrides local.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BTCLI_CONFIG_PATH": [
+    "BTV11-016",
+    "Legacy environment variable",
+    "BTCLI_CONFIG (move ~/.bittensor/config.yml to the new ~/.bittensor/btcli.json format)",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BT_NO_PARSE_CLI_ARGS": [
+    "BTV11-016",
+    "Legacy environment variable",
+    "Removed. The SDK never parses CLI arguments.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BT_LOGGING_*": [
+    "BTV11-016",
+    "Legacy environment variable",
+    "Removed. Use standard logging.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BT_AXON_*": [
+    "BTV11-016",
+    "Legacy environment variable",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BT_PRIORITY_*": [
+    "BTV11-016",
+    "Legacy environment variable",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BT_MEV_PROTECTION": [
+    "BTV11-016",
+    "Legacy environment variable",
+    "Removed. No equivalent.",
     {
       "status": "guide-only"
     }
@@ -1319,6 +1399,494 @@ const hints = {
     "BTV11-008",
     "Mock backend removed",
     "Use a Docker localnet or simnet for integration tests.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--chain": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--network / -n (name or ws:// URL)",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--hotkey": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--wallet-hotkey / -H",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--json-out": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--json",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--json-output": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--json",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--mev-protection": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--mev-shield",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--name": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--wallet / -w",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--no-mev-protection": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--no-mev-shield",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--no-prompt": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--yes / -y",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--proxy": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--proxy-for NAME",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--subtensor.chain_endpoint": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--network / -n (name or ws:// URL)",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--subtensor.network": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--network / -n (name or ws:// URL)",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--wallet-name": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--wallet / -w",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--wallet.hotkey": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--wallet-hotkey / -H",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--wallet.name": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--wallet / -w",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "--wallet.path": [
+    "BTV11-019",
+    "Legacy btcli flag",
+    "--wallet-path",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "config add-proxy": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli proxy book add",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "config proxies": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli proxy book list",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "config remove-proxy": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli proxy book remove",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "crowd contribute": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli tx contribute-crowdloan",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "crowd create": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli tx create-crowdloan",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "crowd dissolve": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli tx dissolve-crowdloan",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "crowd finalize": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli tx finalize-crowdloan",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "crowd refund": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli tx refund-crowdloan",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "crowd update": [
+    "BTV11-020",
+    "Changed btcli command",
+    "Review the crowdloan update intents under btcli tx. Check the field to update.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "crowd withdraw": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli tx withdraw-crowdloan",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "root show": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli root list --mine",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "root show --hotkey": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli root list X",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "root subscribe": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli stake add --netuid 0 --hotkey X --amount N",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "stake process-claim": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli tx claim-root-with-hotkey --hotkey ...",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "stake set-claim": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli root claim",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "subnets check-start": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli sudo check-start",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "subnets get-identity": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli sudo get-identity",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "subnets mechanisms": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli sudo mechanisms",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "subnets set-identity": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli sudo set-identity",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "subnets set-symbol": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli sudo set-symbol",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "subnets start": [
+    "BTV11-020",
+    "Changed btcli command",
+    "btcli sudo start",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "deriv close": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "deriv market": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "deriv open": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "deriv positions": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "deriv quote": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "deriv topup": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "liquidity add": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "liquidity list": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "liquidity modify": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "liquidity remove": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "sudo proposals": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "sudo senate": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "sudo senate-vote": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "view dashboard": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "wallet announce-coldkey-swap": [
+    "BTV11-021",
+    "Removed btcli command",
+    "Removed. No equivalent.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "extrinsic_fee": [
+    "BTV11-022",
+    "Transaction result or option changed",
+    "Use ExtrinsicResult.fee.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "extrinsic_receipt": [
+    "BTV11-022",
+    "Transaction result or option changed",
+    "Use .block_hash, .extrinsic_id, .events or .explorer_url.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "mev_protection": [
+    "BTV11-022",
+    "Transaction result or option changed",
+    "Use mev_shield on execute.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "raise_error": [
+    "BTV11-022",
+    "Transaction result or option changed",
+    "For raise_error=True call result.raise_for_failure() instead.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "Balance.from_tao": [
+    "BTV11-023",
+    "Balance API changed",
+    "Use Balance.from_tao(amount) for TAO or Balance.from_alpha(amount, netuid=...) for alpha.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BalanceTypeError": [
+    "BTV11-023",
+    "Balance API changed",
+    "Use TypeError.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "BalanceUnitMismatchError": [
+    "BTV11-023",
+    "Balance API changed",
+    "Use bt.UnitMismatchError.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "tao": [
+    "BTV11-024",
+    "Review possible alpha balance",
+    "If this is alpha, .tao raises. Use .amount for native units.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "requires-python": [
+    "BTV11-025",
+    "Python constraint outside SDK support",
+    "Review Python support. The v11 SDK supports 3.10 through 3.14.",
+    {
+      "status": "guide-only"
+    }
+  ],
+  "bittensor constraints": [
+    "BTV11-026",
+    "Conflicting bittensor constraints across files",
+    "Reconcile incompatible bittensor requirements before upgrading.",
     {
       "status": "guide-only"
     }

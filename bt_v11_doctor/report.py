@@ -17,6 +17,9 @@ def summary(data):
 
 
 def render(data, fmt="text", color=False):
+    if fmt == "sarif":
+        from .sarif import export
+        return json.dumps(export(data), indent=2)
     if fmt == "json":
         return json.dumps(data, indent=2)
     header = summary(data)

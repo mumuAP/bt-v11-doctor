@@ -1,6 +1,6 @@
 """Evidence-backed rules shared by the CLI and MCP."""
 DOC = "https://www.bittensor.com/docs/migration"
-ENV = {"BT_SUBTENSOR_NETWORK": "BT_NETWORK", "BT_WALLET_NAME": "BT_WALLET"}
+from .legacy import ADVICE, ENV, REASONS, env_key
 PACKAGES = ("bittensor-cli", "bittensor-wallet")
 ORDER = ("Uninstall bittensor-cli and bittensor-wallet BEFORE installing bittensor>=11. "
          "Removing the CLI afterwards deletes btcli. Repair with pip install "
@@ -9,7 +9,7 @@ NETWORK = ["Axon", "Dendrite", "Synapse", "StreamingSynapse", "SubnetsAPI", "Ten
 SYMBOLS = {**{name: i for i, name in enumerate(NETWORK, 1)},
            "AsyncSubtensor": 7, "get_async_subtensor": 7, "MockSubtensor": 8,
            "weight_utils": 9, "Config": 10, "config": 10, "add_args": 10,
-           "logging": 11, "Metagraph": 12, "ExtrinsicResponse": 13, "Keypair": 15}
+           "logging": 11, "Metagraph": 12, "ExtrinsicResponse": 13, "Keypair": 15, "Keyfile": 15, "BalanceUnitMismatchError": 23, "BalanceTypeError": 23}
 MG = {"S": "[n.total_stake for n in mg]", "I": "[n.incentive for n in mg]",
       "D": "[n.dividends for n in mg]", "C": "[n.consensus for n in mg]",
       "axons": "[n.axon for n in mg]", "W": "sub.weights.weights(netuid=...)",
@@ -74,7 +74,13 @@ for i, (name, action) in enumerate(zip(NETWORK, (
 
 
 def advice(number, symbol, index):
-    reason, replacement = GUIDANCE[number]
+    if number in ADVICE:
+        reason, replacement = REASONS[number], ADVICE[number][symbol]
+    else:
+        reason, replacement = GUIDANCE[number]
+    if symbol == "Keyfile":
+        reason = "No top-level Keyfile export"
+        replacement = "Use bittensor.keyfiles.Keyfile. Keypairs come from the wallet."
     check = {"status": "guide-only"}
     target = ""
     if number <= 6 or number == 9:
@@ -107,12 +113,20 @@ def advice(number, symbol, index):
                      "verified" if actual == expected else "review")
             check = {"status": state, "read": name, "expected": expected, "catalog": actual}
     if number == 16:
-        replacement = ENV[symbol]
-    return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16) else "error",
+        reason = "Legacy environment variable"
+        replacement = ENV[env_key(symbol)]
+    return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16, 19, 20, 24, 25) else "error",
                 symbol=symbol, reason=reason, replacement=replacement, docs=DOC, check=check)
 
 
 def lookup(query, index):
+    raw = query.strip().removeprefix("btcli ").split("(")[0].split("=")[0]
+    if env_key(raw):
+        return advice(16, env_key(raw), index)
+    for number, mapping in ADVICE.items():
+        for candidate in (raw, raw.removeprefix("bt."), raw.split(".")[-1]):
+            if candidate in mapping:
+                return advice(number, candidate, index)
     key = query.strip().split("(")[0].split(".")[-1].replace("_wallet", "-wallet")
     for table, number in ((SYMBOLS, None), (MG, 12), (READS, 14), (WRITES, 14),
                           (ENV, 16), (PACKAGES, 17), (["bittensor"], 18), (["mock=True"], 8)):

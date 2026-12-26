@@ -7,11 +7,11 @@ import warnings
 from collections import Counter
 from pathlib import Path
 
-from . import catalogs, rules as r
+from . import audit, catalogs, legacy, rules as r
 
-IGNORE = {".git", ".venv", "venv", "__pycache__", "node_modules", "build", "dist", ".tox", ".local"}
+IGNORE = {".git", ".venv", "venv", "__pycache__", "node_modules", "build", "dist", ".tox", ".local", "vendor", "vendored", "third_party", ".mypy_cache", ".pytest_cache", "site-packages", ".eggs"}
 PACKAGE = re.compile(r"(?<![\w.-])bittensor[-_](cli|wallet)(?![\w.-])", re.I)
-ENV = re.compile(r"\b(" + "|".join(r.ENV) + r")\b")
+ENV = legacy.VARIABLE
 DEP = re.compile(r"""(?<![\w.-])bittensor(?![\w.-])(?:\[[^\]]*\])?\s*(?:=\s*["']\s*)?\(?\s*([^"'#;\n\])]{1,100})""", re.I)
 SPEC = re.compile(r"(===?|~=|<=?|>=?|!=|\^|~)?\s*(\d+)((?:\.[\d*]+)*)")
 TEXT = re.compile(r"\b(?:bt|bittensor)\.(\w+)|\b(?:sub|subtensor|client)\.(\w+)\s*\(|\b(?:mg|metagraph)\.(\w+)")
@@ -34,7 +34,7 @@ def pinned(line):
 
 
 def manifest(path):
-    return path.match("requirements*.txt") or path.name == "pyproject.toml"
+    return path.match("requirements*.txt") or path.name in ("pyproject.toml", "setup.cfg", "setup.py")
 
 
 def linked(path):
@@ -46,7 +46,7 @@ def linked(path):
 def files(root, errors):
     def problem(_):
         errors.append({"file": ".", "reason": "inaccessible directory"})
-    if not root.exists() or linked(root):
+    if not root.exists() or any(linked(p) for p in (root.absolute(), *root.absolute().parents)):
         raise ValueError("Expected a readable path")
     if root.is_file():
         yield root
@@ -56,7 +56,8 @@ def files(root, errors):
         for name in sorted(names):
             p = Path(base) / name
             if (manifest(p) or name.startswith(("Dockerfile", ".env")) or
-                    name.lower() == "readme.md" or p.suffix in (".py", ".sh", ".bash", ".zsh", ".ps1")):
+                    name.lower() in ("makefile", "readme") or p.suffix.lower() in (
+                    ".md", ".yml", ".yaml", ".bat", ".cmd", ".py", ".sh", ".bash", ".zsh", ".ps1")):
                 if p.is_file() and not linked(p):
                     yield p
 
@@ -94,6 +95,8 @@ def python_hits(source, emit):
         elif parts[0] == "bittensor":
             if "weight_utils" in parts:
                 emit(9, "weight_utils", line)
+            elif name in ("Keyfile", "Keypair") and len(parts) > 2:
+                return
             elif name in r.SYMBOLS:
                 emit(r.SYMBOLS[name], name, line)
 
@@ -105,6 +108,20 @@ def python_hits(source, emit):
                 local = item.asname or item.name.split(".")[0]
                 aliases[local] = name if item.asname or isinstance(n, ast.ImportFrom) else local
                 sdk(name, item.lineno)
+    uses_sdk = any(isinstance(n, (ast.Import, ast.ImportFrom)) and (
+        (isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] == "bittensor")
+        or any(a.name.split(".")[0] == "bittensor" for a in n.names)) for n in nodes)
+    results = {"resp", "response", "result"} if uses_sdk else set()
+    alphas = set()
+
+    def transaction(node):
+        if isinstance(node, ast.Await):
+            node = node.value
+        return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in (*r.WRITES, "execute")
+                and (dotted(node.func.value) in clients or dotted(node.func.value).split(".")[-1]
+                     in ("subtensor", "Subtensor", "AsyncSubtensor")))
+
     for n in nodes:
         if isinstance(n, (ast.Assign, ast.AnnAssign, ast.withitem, ast.arg)):
             if isinstance(n, ast.withitem):
@@ -116,6 +133,10 @@ def python_hits(source, emit):
                 targets = n.targets if isinstance(n, ast.Assign) else [n.target]
             kind = resolve(value).split(".")[-1]
             for target in targets:
+                if transaction(value) or kind == "ExtrinsicResponse":
+                    results.add(dotted(target))
+                if kind in ("get_stake", "from_alpha", "alpha"):
+                    alphas.add(dotted(target))
                 if kind in ("Subtensor", "AsyncSubtensor", "MockSubtensor", "subtensor"):
                     clients.add(dotted(target))
                 if kind in ("metagraph", "Metagraph"):
@@ -128,6 +149,10 @@ def python_hits(source, emit):
                 sdk(path, line)
             base = dotted(n.value)
             last = base.split(".")[-1]
+            if n.attr in ("extrinsic_fee", "extrinsic_receipt") and (base in results or transaction(n.value)):
+                emit(22, n.attr, line)
+            if n.attr == "tao" and (base in alphas or "alpha" in last.lower() or last == "get_stake"):
+                emit(24, "tao", line)
             # Only the direct receiver counts. sub.weights.weights is already namespaced.
             if base in clients or last in ("subtensor", "Subtensor", "AsyncSubtensor"):
                 if n.attr in r.READS or n.attr in r.WRITES:
@@ -136,9 +161,16 @@ def python_hits(source, emit):
             if (base in graphs or last in ("metagraph", "Metagraph")) and n.attr in r.MG:
                 emit(12, n.attr, line)
         elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
-            if n.id not in aliases and n.id in ("AsyncSubtensor", "MockSubtensor", "ExtrinsicResponse"):
+            if n.id not in aliases and n.id in ("AsyncSubtensor", "MockSubtensor", "ExtrinsicResponse", "BalanceTypeError", "BalanceUnitMismatchError"):
                 emit(r.SYMBOLS[n.id], n.id, n.lineno)
         elif isinstance(n, ast.Call):
+            if transaction(n):
+                for kw in n.keywords:
+                    if kw.arg in ("raise_error", "mev_protection"):
+                        emit(22, kw.arg, kw.lineno)
+            if resolve(n.func) in ("Balance.from_tao", "bittensor.Balance.from_tao") and (
+                    len(n.args) >= 2 or any(kw.arg == "netuid" for kw in n.keywords)):
+                emit(23, "Balance.from_tao", n.lineno)
             if resolve(n.func).split(".")[-1] in ("Subtensor", "AsyncSubtensor", "Wallet", "subtensor"):
                 for kw in n.keywords:
                     if kw.arg == "mock" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
@@ -152,6 +184,8 @@ def python_hits(source, emit):
 
 
 def text_hits(source, emit, dependencies=False):
+    if not dependencies:
+        legacy.command_hits(source, emit)
     for i, raw in enumerate(source.splitlines(), 1):
         line = raw.split("#", 1)[0]
         if not dependencies:
@@ -164,7 +198,7 @@ def text_hits(source, emit, dependencies=False):
         if dependencies:
             continue
         for sym, method, attr in TEXT.findall(line):
-            if sym in r.SYMBOLS:
+            if sym in r.SYMBOLS and r.SYMBOLS[sym] != 10:
                 emit(r.SYMBOLS[sym], sym, i)
             if method in r.READS or method in r.WRITES:
                 emit(14, method, i)
@@ -174,14 +208,14 @@ def text_hits(source, emit, dependencies=False):
             emit(9, "weight_utils", i)
         if re.search(r"\bSubtensor\(.*\bmock\s*=\s*True\b", line):
             emit(8, "mock=True", i)
-        if re.search(r"--(?:subtensor\.network|wallet\.name)\b", line):
-            emit(10, "add_args", i)
+
 
 
 def scan(path, sync=False, live=False, dependencies=False):
     root = Path(path)
     index, source = catalogs.load(sync)
     findings, errors = [], []
+    constraints, intentional, readme_pin = [], set(), False
     count = 0
     for file in files(root, errors):
         if dependencies and not manifest(file):
@@ -191,13 +225,23 @@ def scan(path, sync=False, live=False, dependencies=False):
         hits = set()
 
         def emit(number, symbol, line):
-            hits.add((line, number, symbol))
+            if number == 16:
+                symbol = legacy.env_key(symbol)
+            if symbol:
+                hits.add((line, number, symbol))
 
         try:
             if file.stat().st_size > 4_000_000:
                 raise ValueError()
             content = file.read_bytes().decode("utf-8-sig")
-            if file.suffix == ".py":
+            if manifest(file):
+                audit.declarations(file, content, rel, emit, constraints, intentional)
+            if file.name.lower() in ("readme", "readme.md"):
+                readme_pin |= any(audit.DELIBERATE.search(line) and audit.README_PIN.search(line)
+                                  for line in content.splitlines())
+            if file.suffix.lower() == ".py":
+                if file.name == "setup.py":
+                    text_hits(content, emit, True)
                 python_hits(content, emit)
             else:
                 text_hits(content, emit, dependencies)
@@ -206,8 +250,11 @@ def scan(path, sync=False, live=False, dependencies=False):
                                reason="unreadable, oversized or invalid syntax"))
         for line, number, symbol in sorted(hits):
             findings.append(dict(file=rel, line=line, **r.advice(number, symbol, index)))
+    audit.reconcile(findings, constraints, intentional, readme_pin,
+                    lambda number, key: r.advice(number, key, index))
     counts = Counter(f["severity"] for f in findings)
-    blocked = errors or not count or any(f["id"] in ("BTV11-017", "BTV11-018") for f in findings)
+    blocked = errors or not count or any(
+        f["severity"] == "error" and f["id"] in ("BTV11-017", "BTV11-018", "BTV11-026") for f in findings)
     return dict(status="BLOCKED" if blocked else "NEEDS-MIGRATION" if findings else "READY",
                 files=count, counts=dict(counts), findings=findings, issues=errors,
                 catalog=dict(source=source, utc=index["utc"], **{k: len(index[k]) for k in catalogs.KEYS}),

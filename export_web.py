@@ -11,4 +11,8 @@ for table, number, prefix in [(r.SYMBOLS, None, "bt."), (r.MG, 12, "mg."),
     for key in table:
         item = r.advice(number or table[key], key, index)
         hints[prefix + key] = [item[k] for k in ("id", "reason", "replacement", "check")]
-Path("docs/rules.js").write_text("const hints = " + json.dumps(hints, indent=2) + ";\n", encoding="utf8")
+for number, mapping in r.ADVICE.items():
+    for key in sorted(mapping):
+        item = r.advice(number, key, index)
+        hints[key] = [item[k] for k in ("id", "reason", "replacement", "check")]
+Path("docs/rules.js").write_text("const hints = " + json.dumps(hints, indent=2) + ";\n", encoding="utf-8", newline="\n")

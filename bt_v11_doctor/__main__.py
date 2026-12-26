@@ -19,7 +19,8 @@ def main():
     doctor.add_argument("--json", action="store_true")
     check = commands.add_parser("scan", help="Analyze files without importing a project")
     check.add_argument("path")
-    check.add_argument("--format", choices=("text", "json", "html"), default="text")
+    check.add_argument("--fail-on", choices=("never", "blocker", "warning"), default="never")
+    check.add_argument("--format", choices=("text", "json", "html", "sarif"), default="text")
     check.add_argument("--live-rpc", action="store_true")
     check.add_argument("--sync-catalog", action="store_true")
     check.add_argument("--output", "-o", type=Path)
@@ -42,10 +43,12 @@ def main():
             if args.json:
                 print(json.dumps(data, indent=2))
             else:
-                print(data["status"])
-                for key, value in data.items():
+                print("CODE:", data["code"]["status"])
+                print("ENV:", data["environment"]["status"])
+                for key, value in data["environment"].items():
                     if key != "status":
                         print(key, json.dumps(value, ensure_ascii=False))
+                print(report.render(data["code"]))
         if args.cmd == "scan":
             data = scan(args.path, args.sync_catalog, args.live_rpc)
             content = report.render(data, args.format, not args.output and sys.stdout.isatty()
@@ -55,6 +58,9 @@ def main():
                     f.write(content + "\n")
             else:
                 print(content)
+            if args.fail_on != "never" and (data["issues"] or not data["files"]
+                    or data["counts"].get("error") or args.fail_on == "warning" and data["findings"]):
+                return 1
         if args.cmd == "fix":
             print("APPLIED" if args.apply else "PREVIEW")
             print(actions.fix(args.path, args.apply), end="")
@@ -67,4 +73,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

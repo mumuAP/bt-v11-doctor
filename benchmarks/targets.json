@@ -1,0 +1,30 @@
+[
+  {
+    "url": "https://github.com/RaoFoundation/bittensor-subnet-template",
+    "sha": "539b77c30d60dea236ab1c48a3bde7f495caf516",
+    "license": "MIT",
+    "branch": "main",
+    "archived": true
+  },
+  {
+    "url": "https://github.com/macrocosm-os/data-universe",
+    "sha": "45adf5a142a19194b30f438f26bb050812911a3e",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
+  },
+  {
+    "url": "https://github.com/Orpheus-AI/Zeus",
+    "sha": "f4d7826a6bab0d714ed2f91a9f4c686284ec3266",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
+  },
+  {
+    "url": "https://github.com/latent-to/taohash",
+    "sha": "1d75f40250102337dc0651a5e762698dbcbd75e4",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
+  }
+]

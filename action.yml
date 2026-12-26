@@ -1,0 +1,32 @@
+name: Bittensor v11 Migration Doctor
+description: Check a subnet checkout for breaking Bittensor changes
+inputs:
+  path:
+    description: Project path relative to the workspace
+    default: "."
+  fail-on:
+    description: never, blocker or warning
+    default: blocker
+  format:
+    description: text, json, html or sarif
+    default: text
+  sarif-file:
+    description: New output file for SARIF
+    default: migration.sarif
+runs:
+  using: composite
+  steps:
+    - name: Install doctor from this action
+      shell: bash
+      run: python -I -m pip install "$GITHUB_ACTION_PATH"
+    - name: Scan project
+      shell: bash
+      env:
+        TARGET: ${{ inputs.path }}
+        GATE: ${{ inputs.fail-on }}
+        STYLE: ${{ inputs.format }}
+        SARIF: ${{ inputs.sarif-file }}
+      run: |
+        args=(--format "$STYLE" --fail-on "$GATE")
+        if [[ "$STYLE" == "sarif" ]]; then args+=(-o "$SARIF"); fi
+        python -I -m bt_v11_doctor scan "${args[@]}" -- "$TARGET"

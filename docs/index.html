@@ -11,13 +11,13 @@
 <section class="hero">
 <div><div class="tag">BITTENSOR &nbsp;/&nbsp; SDK V11</div>
 <h1>Migration Doctor<span>.</span></h1>
-<p>Find breaking changes in v10 subnet code and see how to fix them.</p></div>
+<p>Check v9 commands and v10 subnet code and see how to fix them.</p></div>
 <div class="meter"><svg id="wave" viewBox="0 0 300 100" aria-hidden="true"></svg>
 <div class="network"><i id="led"></i> FINNEY <small id="net">CONNECTING</small></div>
 <div class="stats"><div>Latest block<b id="block">—</b></div><div>specVersion<b id="spec">—</b></div></div>
 </div></section>
 <section class="work">
-<div class="bar"><h2>Code check</h2><div class="tools"><button id="clear">Clear</button><button id="good">Load v11</button><button id="old">Load v10 example</button></div></div>
+<div class="bar"><h2>Code check</h2><div class="tools"><button id="clear">Clear</button><button id="stage">v9 CLI + SDK</button><button id="good">Load v11</button><button id="old">Load v10 example</button></div></div>
 <div class="split">
 <div class="pane">
 <div class="cap"><strong><span>◇</span> &nbsp; subnet.py</strong><small>PYTHON</small></div>
@@ -25,8 +25,14 @@
 <div class="pane"><div class="cap"><strong aria-live="polite">Findings <span id="count"></span></strong><small id="state"></small></div><div id="results"></div></div>
 </div>
 <div class="foot"><span>◉ &nbsp; Code stays in this tab</span>Pattern preview only. Run the Python CLI for full AST analysis.</div></section>
+<section id="bench" hidden><div class="tag">FIELD TEST / PINNED REVISIONS</div>
+<h2>Real subnet benchmark</h2><p id="benchMeta"></p>
+<div id="scores"></div><p>Static findings include documentation and tests. <a href="https://github.com/mumuAP/bt-v11-doctor/blob/main/BENCHMARK.md">Review the sample and limitations ↗</a></p></section>
 <section id="quick"><div class="tag">QUICKSTART</div><h2>Run locally</h2><p>From the <a href="https://github.com/mumuAP/bt-v11-doctor">repository</a> root with Python 3.10+. No SDK or Docker required.</p>
 <div id="commands"></div></section>
+<section id="integrate"><div class="tag">INTEGRATIONS</div><h2>Connect CI and coding agents</h2>
+<p>Choose a snippet. Set your project root for MCP or review security-events permissions for SARIF.</p>
+<div id="panels"></div></section>
 <section class="architecture"><div class="tag">ARCHITECTURE</div><h2>How the CLI works</h2><div>
 <article><span>01 / Inspect</span><p>Read Python syntax trees, dependency files and environment variable names without running project code.</p></article>
 <article><span>02 / Cross-check</span><p>Compare guidance against official read, intent and error indexes. Opt in to read the Finney runtime.</p></article>

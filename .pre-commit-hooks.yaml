@@ -1,0 +1,6 @@
+- id: bt-v11-doctor
+  name: Bittensor v11 migration gate
+  entry: bt-v11-doctor scan . --fail-on blocker
+  language: python
+  pass_filenames: false
+  always_run: true

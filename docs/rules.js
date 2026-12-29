@@ -1890,5 +1890,50 @@ const hints = {
     {
       "status": "guide-only"
     }
+  ],
+  "X-Bittensor-Crypto": [
+    "BTV11-027",
+    "Request controls the trusted scheme",
+    "Remove the header-derived expected_crypto_type. Pin the sender scheme in server-owned configuration.",
+    {
+      "status": "guide-only"
+    },
+    "https://www.bittensor.com/docs/guides/signed-requests"
+  ],
+  "expected_crypto_type": [
+    "BTV11-028",
+    "No trusted verifier configuration found",
+    "Set expected_crypto_type from trusted configuration or call bt.http_auth.configure_verifier for this receiver in each worker.",
+    {
+      "status": "guide-only"
+    },
+    "https://www.bittensor.com/docs/guides/signed-requests"
+  ],
+  "miner route": [
+    "BTV11-029",
+    "No local verifier found on a possible miner route",
+    "Verify raw body bytes and the encoded request target via bt.http_auth.verify before parsing. Check external dependencies manually.",
+    {
+      "status": "guide-only"
+    },
+    "https://www.bittensor.com/docs/guides/signed-requests"
+  ],
+  "caller.hotkey_ss58": [
+    "BTV11-030",
+    "No caller authorization decision found",
+    "Check the verified caller.hotkey_ss58 against an allowlist or a trusted stake policy before doing work.",
+    {
+      "status": "guide-only"
+    },
+    "https://www.bittensor.com/docs/guides/signed-requests"
+  ],
+  "credential literal": [
+    "BTV11-031",
+    "Possible embedded credential",
+    "Remove the literal, rotate any exposed credential and use a secret manager.",
+    {
+      "status": "guide-only"
+    },
+    "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
   ]
 };

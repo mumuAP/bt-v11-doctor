@@ -72,3 +72,70 @@ def plan(source, tree):
     after = b"".join(lines)
     ast.parse(after.decode("utf-8"))
     return after, spans, insertion
+
+
+# The strings below are review material. Importing the doctor never imports an SDK.
+SERVER = '''import bittensor as bt
+from fastapi import Depends, FastAPI, HTTPException, Request
+
+# Replace with trusted server configuration in each worker before accepting traffic.
+RECEIVER = None
+TRUSTED_SCHEMES = {}
+ALLOWED_HOTKEYS = set()
+app = FastAPI()
+
+
+@app.on_event("startup")
+def startup():
+    if not RECEIVER or not TRUSTED_SCHEMES:
+        raise RuntimeError("Configure the receiver and trusted sender registry")
+    bt.http_auth.configure_verifier(RECEIVER, trusted_sender_schemes=TRUSTED_SCHEMES)
+
+
+async def require_caller(request: Request):
+    raw = await request.body()
+    target = request.scope["raw_path"]
+    query = request.scope["query_string"]
+    if query:
+        target += b"?" + query
+    try:
+        caller = bt.http_auth.verify(
+            request.headers, raw, method=request.method,
+            path=target.decode("ascii"), self_hotkey_ss58=RECEIVER,
+        )
+    except bt.http_auth.AuthError:
+        raise HTTPException(401, "Invalid signed request") from None
+    if caller.hotkey_ss58 not in ALLOWED_HOTKEYS:
+        raise HTTPException(403, "Not authorized")
+    return caller
+
+
+@app.post("/generate")
+async def generate(request: Request, caller=Depends(require_caller)):
+    payload = await request.json()
+    return {"accepted": isinstance(payload, dict)}
+'''
+
+CLIENT = '''import bittensor as bt
+import httpx
+
+
+async def send(origin, signer, receiver, payload):
+    # Use a trusted HTTPS origin. Rebuild and sign again on every application retry.
+    async with httpx.AsyncClient(base_url=origin, follow_redirects=False) as client:
+        request = client.build_request("POST", "/generate", json=payload)
+        request.headers.update(bt.http_auth.sign(
+            signer, method=request.method, body=request.content,
+            path=request.url.raw_path.decode("ascii"), receiver_ss58=receiver,
+        ))
+        response = await client.send(request)
+        response.raise_for_status()
+        return response.json()
+'''
+
+
+def templates(findings):
+    related = {"BTV11-" + str(n).zfill(3) for n in (1, 2, 3, 4, 5, 6, 27, 28, 29, 30)}
+    if any(f["id"] in related for f in findings):
+        return {"FastAPI server": SERVER, "httpx client": CLIENT}
+    return {}

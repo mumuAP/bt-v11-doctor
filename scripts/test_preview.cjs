@@ -1,0 +1,24 @@
+// Run with node scripts/test_preview.cjs. No browser packages required.
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const src = fs.readFileSync("docs/preview.js","utf8");
+const ctx = vm.createContext({});
+vm.runInContext(src + "\nthis.sample = unsafeExample;",ctx);
+const signals = ctx.httpSignals(ctx.sample.split("\n"));
+assert.ok(signals.get(10).has("X-Bittensor-Crypto"));
+assert.ok(signals.get(14).has("miner route"));
+const hit = {line:11,symbol:"X-Bittensor-Crypto",replacement:"Review"};
+const diff = ctx.previewDiff([hit],true);
+const old = diff.slice(3).filter(l=>l.startsWith("-"));
+const added = diff.slice(3).filter(l=>l.startsWith("+"));
+assert.equal(old.map(l=>l.slice(1)).join("\n"),ctx.sample);
+assert.equal(diff[2],"@@ -1,"+old.length+" +1,"+added.length+" @@");
+assert.ok(added.some(l=>l.includes("Depends(require_caller)")));
+assert.ok(!added.some(l=>l.includes("X-Bittensor-Crypto")));
+assert.equal(ctx.previewDiff([],false).length,0);
+const review = ctx.previewDiff([hit,{...hit,symbol:"caller.hotkey_ss58"}],false);
+assert.ok(review.includes("@@ -11,1 +11,2 @@"));
+assert.ok(JSON.parse(ctx.agentTask([hit])).findings[0].line===11);
+assert.ok(!ctx.agentTask([hit]).includes("request.headers"));
+console.log("Preview checks passed: detection, hunks, empty state, overlapping findings and task redaction.");

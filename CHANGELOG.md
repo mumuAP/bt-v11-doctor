@@ -1,0 +1,20 @@
+# Changelog
+
+## [0.3.0] — 2026-12-29
+
+### Added
+
+- Python AST checks BTV11-027 through BTV11-031 for scheme trust, missing verifier configuration, route verification, caller authorization and credential literals.
+- Offline btauth/1 vectors, a FastAPI and httpx migration pair for review, and signed-request references in task lists and reports.
+- Playground authentication preset, redacted unified diff preview and structured MCP task export.
+- Expanded pinned subnet measurements, a regression command with Git and GitHub archive modes, scheduled workflow and five-minute outside tester guide.
+
+### Changed
+
+- Point reviewers to the final demo video. Keep runtime dependencies empty and MCP tools read-only.
+
+## [0.2.0] — 2026-12-26
+
+- Expanded migration coverage to 26 rules including btcli commands, balance and result changes, version constraints and environment variables.
+- Separated environment and source readiness. Added guarded logging edits, SARIF, exit gates, GitHub Action, pre-commit hook and cross-platform CI.
+- Published four pinned repository scans, an agent walkthrough and playground integration snippets.

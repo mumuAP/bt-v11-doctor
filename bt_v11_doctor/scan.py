@@ -7,7 +7,7 @@ import warnings
 from collections import Counter
 from pathlib import Path
 
-from . import audit, catalogs, legacy, rules as r
+from . import audit, catalogs, http_checks, legacy, rules as r
 
 IGNORE = {".git", ".venv", "venv", "__pycache__", "node_modules", "build", "dist", ".tox", ".local", "vendor", "vendored", "third_party", ".mypy_cache", ".pytest_cache", "site-packages", ".eggs"}
 PACKAGE = re.compile(r"(?<![\w.-])bittensor[-_](cli|wallet)(?![\w.-])", re.I)
@@ -72,7 +72,7 @@ def dotted(node):
     return ""
 
 
-def python_hits(source, emit):
+def python_hits(source, emit, filename=""):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         tree = ast.parse(source)
@@ -108,6 +108,7 @@ def python_hits(source, emit):
                 local = item.asname or item.name.split(".")[0]
                 aliases[local] = name if item.asname or isinstance(n, ast.ImportFrom) else local
                 sdk(name, item.lineno)
+    http_checks.analyze(tree, nodes, resolve, emit, filename)
     uses_sdk = any(isinstance(n, (ast.Import, ast.ImportFrom)) and (
         (isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] == "bittensor")
         or any(a.name.split(".")[0] == "bittensor" for a in n.names)) for n in nodes)
@@ -189,6 +190,7 @@ def text_hits(source, emit, dependencies=False):
     for i, raw in enumerate(source.splitlines(), 1):
         line = raw.split("#", 1)[0]
         if not dependencies:
+            http_checks.text_credentials(line, i, emit)
             for name in ENV.findall(line):
                 emit(16, name, i)
         for name in PACKAGE.findall(line):
@@ -242,7 +244,7 @@ def scan(path, sync=False, live=False, dependencies=False):
             if file.suffix.lower() == ".py":
                 if file.name == "setup.py":
                     text_hits(content, emit, True)
-                python_hits(content, emit)
+                python_hits(content, emit, rel)
             else:
                 text_hits(content, emit, dependencies)
         except (ValueError, OSError, SyntaxError, RecursionError, OverflowError) as exc:
@@ -254,7 +256,7 @@ def scan(path, sync=False, live=False, dependencies=False):
                     lambda number, key: r.advice(number, key, index))
     counts = Counter(f["severity"] for f in findings)
     blocked = errors or not count or any(
-        f["severity"] == "error" and f["id"] in ("BTV11-017", "BTV11-018", "BTV11-026") for f in findings)
+        f["severity"] == "error" and f["id"] in ("BTV11-017", "BTV11-018", "BTV11-026", "BTV11-027", "BTV11-031") for f in findings)
     return dict(status="BLOCKED" if blocked else "NEEDS-MIGRATION" if findings else "READY",
                 files=count, counts=dict(counts), findings=findings, issues=errors,
                 catalog=dict(source=source, utc=index["utc"], **{k: len(index[k]) for k in catalogs.KEYS}),

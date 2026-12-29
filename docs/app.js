@@ -28,6 +28,26 @@ function el(tag, text, cls="") {
   return node;
 }
 
+let findings = [];
+let selected = "results";
+function selectPanel(name) {
+  selected = name;
+  for (const [id, panel] of [["showFindings","results"],["showDiff","diff"],["showTask","agent"]]) {
+    $(id).setAttribute("aria-pressed",String(panel===name));
+    $(panel).hidden = panel !== name;
+  }
+}
+$("showFindings").onclick = () => selectPanel("results");
+$("showDiff").onclick = () => selectPanel("diff");
+$("showTask").onclick = async () => {
+  selectPanel("agent");
+  const text = $("taskText").textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    if ($("taskText").textContent === text) $("copyState").textContent = "Copied · Source omitted";
+  } catch { $("copyState").textContent = "Clipboard unavailable. Select and copy the task below."; }
+};
+
 function card(key, number) {
   const [id, reason, suggestion, check] = hints[key];
   const row = el("article", "");
@@ -41,7 +61,8 @@ function card(key, number) {
     source.scrollTop = Math.max(0, number-4) * parseFloat(getComputedStyle(source).lineHeight);
   };
   const doc = el("a", id + " ↗");
-  doc.href = "https://www.bittensor.com/docs/migration";
+  doc.href = hints[key][4] || "https://www.bittensor.com/docs/migration";
+  findings.push({id, line:number, symbol:key, reason, replacement:suggestion, check, docs:doc.href});
   doc.target = "_blank";
   doc.rel = "noopener";
   heading.append(jump, el("strong", key), doc);
@@ -57,8 +78,10 @@ function inspect() {
   const aliases = new Map([["bt","bt"],["bittensor","bt"],["sub","sub"],["client","sub"],
     ["subtensor","sub"],["mg","mg"],["metagraph","mg"]]);
   const lines = source.value.split("\n");
+  findings = [];
+  const auth = httpSignals(lines);
   lines.forEach((raw, i) => {
-    const hits = new Set();
+    const hits = auth.get(i) || new Set();
     const line = raw.replace(/#.*$/, "");
     const code = line.replace(/"[^"]*"|'[^']*'/g, " ");
     const alias = code.match(/\bimport\s+bittensor\s+as\s+(\w+)/);
@@ -110,6 +133,15 @@ function inspect() {
     $("numbers").append(el("div", i+1, hit ? "hit" : ""));
   });
   $("numbers").scrollTop = source.scrollTop;
+  const isExample = source.value === unsafeExample;
+  $("diff").replaceChildren(el("p",count===0 ? "No patch suggestions." :
+    isExample ? "Review only · Supply trusted settings before use." : "Redacted review sketch · Do not apply directly."));
+  for (const line of previewDiff(findings,isExample)) {
+    $("diff").append(el("div",line,line.startsWith("+")?"add":line.startsWith("-")?"remove":"hunk"));
+  }
+  $("taskText").textContent = agentTask(findings);
+  $("copyState").textContent = "Task updated. Click the task tab to copy.";
+  if (count>150) $("copyState").textContent += " First 150 findings only.";
   $("count").textContent = count;
   $("state").textContent = count ? "REVIEW" : "PREVIEW";
   $("state").style.color = count ? "#ffbd95" : "#bcf877";
@@ -119,13 +151,13 @@ function inspect() {
 }
 source.oninput = inspect;
 source.onscroll = () => $("numbers").scrollTop = source.scrollTop;
-for (const [id,value] of [["old",legacy],["good",modern],["clear",""]]) {
-  $(id).onclick = () => {source.value=value; source.scrollTop=0; inspect();};
+for (const [id,value] of [["unsafe",unsafeExample],["old",legacy],["good",modern],["clear",""]]) {
+  $(id).onclick = () => {source.value=value; source.scrollTop=0; selectPanel("results"); inspect();};
 }
 $("old").click();
 
 for (const [label,cmd] of [["Install","python -m pip install -e ."],["Doctor","bt-v11-doctor doctor"],
-  ["Scan","bt-v11-doctor scan examples/legacy-v10-subnet --live-rpc"],["MCP","bt-v11-doctor mcp --root ."]]) {
+  ["Scan","bt-v11-doctor scan examples/legacy-v10-subnet --live-rpc"],["Vectors","bt-v11-doctor vectors"],["MCP","bt-v11-doctor mcp --root ."]]) {
   const row = el("div", "", "command");
   const copy = el("button", "Copy");
   copy.onclick = async () => {
@@ -235,7 +267,7 @@ async function benchmark() {
       fill.style.background = "linear-gradient(90deg,#ffb98c "+(100*repo.blockers/Math.max(1,repo.total))+"%,var(--lime) 0)";
       bar.append(fill);
       row.append(anchor,el("strong",repo.total+" findings"),bar,
-        el("small",repo.blockers+" blockers · "+repo.warnings+" warnings"));
+        el("small",repo.blockers+" blockers · "+repo.warnings+" warnings · "+(repo.edits ? repo.passed_edits+"/"+repo.edits+" edits checked" : "no automatic edits")));
       $("scores").append(row);
     }
     $("bench").hidden = false;

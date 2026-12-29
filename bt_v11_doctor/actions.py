@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import edits, legacy, rules as r
+from .report import review_templates
 from .scan import files, linked, scan
 
 
@@ -157,17 +158,18 @@ def fix(path, apply=False):
             replace_file(file, before, bom + after)
     skipped = [f for f in findings if (f["file"], f["line"], f["id"]) not in covered]
     for f in skipped:
-        if f["id"] in ("BTV11-011", "BTV11-017", "BTV11-018"):
+        if f["id"] in ("BTV11-011", "BTV11-017", "BTV11-018", "BTV11-027", "BTV11-028", "BTV11-029", "BTV11-030", "BTV11-031"):
             output.append(f"# Review {f['file']}:{f['line']} {f['replacement']}\n")
     if report["issues"]:
         output.append("# Incomplete scan. Review scan issues before continuing.\n")
+    output.append(review_templates(edits.templates(skipped)))
     label = "applied" if apply else "would_apply"
     output.append(f"{label}={applied} skipped_manual_review={len(skipped)} redacted_secrets={redacted}\n")
     return "".join(output)
 
 
 def priority(f):
-    if f["severity"] == "error" and f["id"] in ("BTV11-017", "BTV11-018", "BTV11-026"):
+    if f["severity"] == "error" and f["id"] in ("BTV11-017", "BTV11-018", "BTV11-026", "BTV11-027", "BTV11-031"):
         return "P0"
     return "P1" if f["severity"] == "error" else "P2"
 
@@ -183,15 +185,18 @@ def tasks(path, out=None):
     for issue in report["issues"]:
         lines.append(f"- [ ] P0 Resolve incomplete scan for {quote(issue['file'])}")
     for f in items:
-        lines += [f"- [ ] {f['priority']} [{f['id']}]({r.DOC}) {quote(f['file'])}:{f['line']} "
+        lines += [f"- [ ] {f['priority']} [{f['id']}]({f['docs']}) {quote(f['file'])}:{f['line']} "
                   f"({f['symbol']}) — {f['reason']}",
                   f"  - {f['replacement']}", "  - Catalog: " + json.dumps(f["check"])]
     if not items:
         lines.append(f"Scan status: {report['status']}. Files checked: {report['files']}.")
+    examples = edits.templates(items)
+    if examples:
+        lines.append(review_templates(examples))
     dest.mkdir(parents=True, exist_ok=True)
     outputs = {dest / "MIGRATION_TASKS.md": "\n".join(lines),
                dest / "MIGRATION_TASKS.json": json.dumps(
-                   dict(tasks=items, issues=report["issues"], status=report["status"]), indent=2)}
+                   dict(tasks=items, templates=examples, issues=report["issues"], status=report["status"]), indent=2)}
     if any(p.exists() or p.is_symlink() for p in outputs):
         raise FileExistsError()
     for p, content in outputs.items():

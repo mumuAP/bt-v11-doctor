@@ -73,6 +73,24 @@ for i, (name, action) in enumerate(zip(NETWORK, (
                    "bt.http_auth.verify. Advertise the service with bt.ServeAxon.")
 
 
+AUTH_DOC = "https://www.bittensor.com/docs/guides/signed-requests"
+AUTH = {
+    27: ("X-Bittensor-Crypto", "Request controls the trusted scheme",
+         "Remove the header-derived expected_crypto_type. Pin the sender scheme in server-owned configuration."),
+    28: ("expected_crypto_type", "No trusted verifier configuration found",
+         "Set expected_crypto_type from trusted configuration or call bt.http_auth.configure_verifier for this receiver in each worker."),
+    29: ("miner route", "No local verifier found on a possible miner route",
+         "Verify raw body bytes and the encoded request target via bt.http_auth.verify before parsing. Check external dependencies manually."),
+    30: ("caller.hotkey_ss58", "No caller authorization decision found",
+         "Check the verified caller.hotkey_ss58 against an allowlist or a trusted stake policy before doing work."),
+    31: ("credential literal", "Possible embedded credential",
+         "Remove the literal, rotate any exposed credential and use a secret manager."),
+}
+for number, (symbol, reason, replacement) in AUTH.items():
+    ADVICE[number] = {symbol: replacement}
+    REASONS[number] = reason
+
+
 def advice(number, symbol, index):
     if number in ADVICE:
         reason, replacement = REASONS[number], ADVICE[number][symbol]
@@ -115,12 +133,15 @@ def advice(number, symbol, index):
     if number == 16:
         reason = "Legacy environment variable"
         replacement = ENV[env_key(symbol)]
-    return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16, 19, 20, 24, 25) else "error",
-                symbol=symbol, reason=reason, replacement=replacement, docs=DOC, check=check)
+    return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16, 19, 20, 24, 25, 29, 30) else "error",
+                symbol=symbol, reason=reason, replacement=replacement, docs=("https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+                if number == 31 else AUTH_DOC if number in AUTH else DOC), check=check)
 
 
 def lookup(query, index):
     raw = query.strip().removeprefix("btcli ").split("(")[0].split("=")[0]
+    if raw in ("bt.http_auth.verify", "bittensor.http_auth.verify", "configure_verifier"):
+        return advice(28, AUTH[28][0], index)
     if env_key(raw):
         return advice(16, env_key(raw), index)
     for number, mapping in ADVICE.items():

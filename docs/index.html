@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bittensor v11 Migration Doctor</title>
 <meta name="description" content="Check Python code for Bittensor v11 migration problems locally in your browser.">
-<link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="preview.js"></script><script defer src="app.js"></script>
 </head><body>
 <header><nav><a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M4 17h6l4-10 4 18 4-11 2 3h4" fill="none" stroke="#11150e" stroke-width="2.4"/></svg>bt-v11-doctor</a>
 <div><a href="#quick">Quickstart</a><a href="https://www.bittensor.com/docs/migration">Migration guide ↗</a><a class="repo" href="https://github.com/mumuAP/bt-v11-doctor">GitHub ↗</a></div></nav></header>
@@ -11,18 +11,23 @@
 <section class="hero">
 <div><div class="tag">BITTENSOR &nbsp;/&nbsp; SDK V11</div>
 <h1>Migration Doctor<span>.</span></h1>
-<p>Check v9 commands and v10 subnet code and see how to fix them.</p></div>
+<p>Check legacy code, CLI flags and signed HTTP requests before you migrate.</p></div>
 <div class="meter"><svg id="wave" viewBox="0 0 300 100" aria-hidden="true"></svg>
 <div class="network"><i id="led"></i> FINNEY <small id="net">CONNECTING</small></div>
 <div class="stats"><div>Latest block<b id="block">—</b></div><div>specVersion<b id="spec">—</b></div></div>
 </div></section>
 <section class="work">
-<div class="bar"><h2>Code check</h2><div class="tools"><button id="clear">Clear</button><button id="stage">v9 CLI + SDK</button><button id="good">Load v11</button><button id="old">Load v10 example</button></div></div>
+<div class="bar"><h2>Code check</h2><div class="tools"><button id="clear">Clear</button><button id="stage">v9 CLI + SDK</button><button id="good">Load v11</button><button id="unsafe">Unsafe bt.http_auth verification</button><button id="old">Load v10 example</button></div></div>
 <div class="split">
 <div class="pane">
-<div class="cap"><strong><span>◇</span> &nbsp; subnet.py</strong><small>PYTHON</small></div>
+<div class="cap"><strong><span>◇</span> &nbsp; subnet.py</strong><small id="state">PYTHON</small></div>
 <div class="edit"><div id="numbers" aria-hidden="true"></div><textarea aria-label="Python source" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" id="code" placeholder="Paste Python here…"></textarea></div></div>
-<div class="pane"><div class="cap"><strong aria-live="polite">Findings <span id="count"></span></strong><small id="state"></small></div><div id="results"></div></div>
+<div class="pane"><div class="tabs" aria-label="Review options">
+<button id="showFindings" aria-pressed="true">Findings <span id="count" aria-live="polite"></span></button>
+<button id="showDiff" aria-pressed="false">Suggested Patch (Unified Diff)</button>
+<button id="showTask" aria-pressed="false">Copy MCP Agent Task</button></div>
+<div id="results"></div>
+<div id="diff" hidden></div><div id="agent" hidden><p id="copyState" role="status"></p><pre id="taskText"></pre></div></div>
 </div>
 <div class="foot"><span>◉ &nbsp; Code stays in this tab</span>Pattern preview only. Run the Python CLI for full AST analysis.</div></section>
 <section id="bench" hidden><div class="tag">FIELD TEST / PINNED REVISIONS</div>

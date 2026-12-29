@@ -15,4 +15,6 @@ for number, mapping in r.ADVICE.items():
     for key in sorted(mapping):
         item = r.advice(number, key, index)
         hints[key] = [item[k] for k in ("id", "reason", "replacement", "check")]
+for number, (key, _, _) in r.AUTH.items():
+    hints[key].append(r.advice(number, key, index)["docs"])
 Path("docs/rules.js").write_text("const hints = " + json.dumps(hints, indent=2) + ";\n", encoding="utf-8", newline="\n")

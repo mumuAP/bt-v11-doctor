@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(prog="bt-v11-doctor")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="cmd", required=True)
+    commands.add_parser("vectors", help="Run the offline btauth/1 fixture checks")
     doctor = commands.add_parser("doctor", help="Inspect the current SDK environment")
     doctor.add_argument("path", nargs="?", default=".")
     doctor.add_argument("--json", action="store_true")
@@ -36,6 +37,13 @@ def main():
     server.add_argument("--root", default=".")
     args = parser.parse_args()
     try:
+        if args.cmd == "vectors":
+            from .vectors import run
+            checks = run()
+            for label, ok in checks.items():
+                print("PASS" if ok else "FAIL", label)
+            print(f"btauth/1: {sum(checks.values())}/{len(checks)} passed (offline fixtures only)")
+            return int(not all(checks.values()))
         if args.cmd == "mcp":
             return mcp.serve(args.root)
         if args.cmd == "doctor":

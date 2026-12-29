@@ -26,5 +26,47 @@
     "license": "MIT",
     "branch": "main",
     "archived": false
+  },
+  {
+    "url": "https://github.com/omegalabsinc/omegalabs-bittensor-subnet",
+    "sha": "b944654004fecf8a281ffef44027175d29d12847",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
+  },
+  {
+    "url": "https://github.com/inference-labs-inc/subnet-2",
+    "sha": "5019f7be77793c3593ccb78cb1d3510ee117a94a",
+    "license": "MIT",
+    "branch": "main",
+    "archived": true
+  },
+  {
+    "url": "https://github.com/taoshidev/time-series-prediction-subnet",
+    "sha": "5660ff464526daaf2fe2d63e6d0a5ad1416071f5",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
+  },
+  {
+    "url": "https://github.com/macrocosm-os/apex",
+    "sha": "1ca51f65e3de62c060d47185c465f3e76d9503c6",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
+  },
+  {
+    "url": "https://github.com/macrocosm-os/pretraining",
+    "sha": "2def63f8c860cd51b74398f4101bede799b0010d",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
+  },
+  {
+    "url": "https://github.com/BitMind-AI/bitmind-subnet",
+    "sha": "5fd96727b8f41d8376348f6dd8a11cd5069bce45",
+    "license": "MIT",
+    "branch": "main",
+    "archived": false
   }
 ]

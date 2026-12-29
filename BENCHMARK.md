@@ -1,60 +1,63 @@
 # Real subnet benchmark
 
-Migration Doctor 0.2.0 checked 360 files at four fixed revisions on 2026-12-26 UTC. The 1,589 findings include 262 errors and 1,327 warnings. None of the four scans was incomplete. The test measures static migration signals, including tests and tutorials. Each repository still contained legacy references at its selected revision.
+On 2026-12-28 UTC, the 0.3.0 candidate scanned **922 files** across ten pinned MIT repositories. It reported **3,283 findings** (486 errors and 2,797 warnings) with zero incomplete scans. All 635 proposed edits passed repository-level static checks in six temporary checkouts. Four had no eligible edits. After applying those edits, 2,648 findings remained.
 
-| Repository | Files | Findings | Error | Warning | Scan ms |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [Subnet template](https://github.com/RaoFoundation/bittensor-subnet-template/tree/539b77c30d60dea236ab1c48a3bde7f495caf516) | 50 | 320 | 64 | 256 | 393.96 |
-| [Data Universe](https://github.com/macrocosm-os/data-universe/tree/45adf5a142a19194b30f438f26bb050812911a3e) | 165 | 802 | 102 | 700 | 2102.11 |
-| [Zeus](https://github.com/Orpheus-AI/Zeus/tree/f4d7826a6bab0d714ed2f91a9f4c686284ec3266) | 63 | 389 | 62 | 327 | 625.29 |
-| [Taohash](https://github.com/latent-to/taohash/tree/1d75f40250102337dc0651a5e762698dbcbd75e4) | 82 | 78 | 34 | 44 | 704.44 |
+| Pinned repository | Files | Findings | Errors | Warnings | Scan ms | Checked / proposed edits | Remaining |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [bittensor-subnet-template](https://github.com/RaoFoundation/bittensor-subnet-template/tree/539b77c30d60dea236ab1c48a3bde7f495caf516) | 50 | 320 | 64 | 256 | 575.61 | 16/16 | 304 |
+| [data-universe](https://github.com/macrocosm-os/data-universe/tree/45adf5a142a19194b30f438f26bb050812911a3e) | 165 | 802 | 102 | 700 | 1884.72 | 123/123 | 679 |
+| [Zeus](https://github.com/Orpheus-AI/Zeus/tree/f4d7826a6bab0d714ed2f91a9f4c686284ec3266) | 63 | 389 | 62 | 327 | 613.05 | 58/58 | 331 |
+| [taohash](https://github.com/latent-to/taohash/tree/1d75f40250102337dc0651a5e762698dbcbd75e4) | 82 | 80 | 36 | 44 | 1535.85 | 2/2 | 78 |
+| [omegalabs-bittensor-subnet](https://github.com/omegalabsinc/omegalabs-bittensor-subnet/tree/b944654004fecf8a281ffef44027175d29d12847) | 105 | 410 | 71 | 339 | 447.39 | 86/86 | 324 |
+| [subnet-2](https://github.com/inference-labs-inc/subnet-2/tree/5019f7be77793c3593ccb78cb1d3510ee117a94a) | 29 | 28 | 0 | 28 | 107.68 | - | 28 |
+| [time-series-prediction-subnet](https://github.com/taoshidev/time-series-prediction-subnet/tree/5660ff464526daaf2fe2d63e6d0a5ad1416071f5) | 110 | 165 | 29 | 136 | 562.20 | - | 165 |
+| [apex](https://github.com/macrocosm-os/apex/tree/1ca51f65e3de62c060d47185c465f3e76d9503c6) | 131 | 31 | 18 | 13 | 585.80 | - | 31 |
+| [pretraining](https://github.com/macrocosm-os/pretraining/tree/2def63f8c860cd51b74398f4101bede799b0010d) | 47 | 40 | 34 | 6 | 155.59 | - | 40 |
+| [bitmind-subnet](https://github.com/BitMind-AI/bitmind-subnet/tree/5fd96727b8f41d8376348f6dd8a11cd5069bce45) | 140 | 1018 | 70 | 948 | 1234.53 | 350/350 | 668 |
 
-## Reproduce the measurement
+Each link opens the exact revision. Full SHAs, licenses and archival flags are in [targets](benchmarks/targets.json). The [raw data](benchmarks/results.json) and [browser copy](docs/benchmark.json) include per-repository UTC times, the top five rule counts and every file, line and rule ID. The `blockers` field counts error severity. Readiness labels follow separate rules.
 
-Use Python 3.12 on Windows to reproduce the original environment. Run `python scripts/run_benchmark.py --review` from a clean checkout with Git and Internet access. The script makes shallow, detached checkouts under the system temporary directory and removes each after scanning. It never installs the target dependencies. The optional review output shows filtered syntax from the first Python occurrence per rule and project. Elapsed times use a monotonic clock around the library scan, excluding checkout and review, with four concurrent workers. OS caching, disk speed and interpreter version affect timing.
+## What was measured
 
-[Scanner revision 9aeb220b279c5f34b5d9d08f515f543df199e0b0](https://github.com/mumuAP/bt-v11-doctor/commit/9aeb220b279c5f34b5d9d08f515f543df199e0b0) · [Pinned targets](benchmarks/targets.json) · [Results with locations](benchmarks/results.json)
+The Windows run used the local 0.3.0 candidate on base `667b884c71c5944aa5defa64c00dca4e86c4a915`. The working tree contained scanner changes. The SHA-256 of the scanner modules with normalized line endings was `7d43c478d1c25f90a88d7f81b6f6801e5f89ba3bff8aa0631df6ff1e56315e39`.
 
-All four were verified as public MIT repositories on the main branch. The template was archived. The selection favors legacy projects, so it cannot estimate prevalence across Bittensor.
+The runner fetches each pinned commit into a new temporary Git directory and checks its detached HEAD. It times one offline scan with a monotonic clock, excluding fetch, checkout, edit checks and cleanup. Up to four checkouts run concurrently. Scheduling, machine load and file caches affect these single observations. Timing is descriptive and is excluded from regression gates. No subnet packages were installed or run.
 
-| Project | Revision | Scan UTC | Status | Top rules (suffix × hits) |
-| --- | --- | --- | --- | --- |
-| Template | 539b77c30d60dea236ab1c48a3bde7f495caf516 | 03:02:57 | NEEDS-MIGRATION | 011 × 156, 019 × 99, 012 × 19, 014 × 18, 010 × 13 |
-| Data Universe | 45adf5a142a19194b30f438f26bb050812911a3e | 03:02:59 | BLOCKED | 011 × 699, 012 × 33, 014 × 21, 010 × 20, 003 × 11 |
-| Zeus | f4d7826a6bab0d714ed2f91a9f4c686284ec3266 | 03:02:59 | BLOCKED | 011 × 314, 012 × 14, 014 × 13, 019 × 12, 003 × 12 |
-| Taohash | 1d75f40250102337dc0651a5e762698dbcbd75e4 | 03:02:57 | BLOCKED | 011 × 32, 010 × 20, 017 × 8, 019 × 6, 016 × 5 |
+## What 635/635 means
 
-## Manual spot check
+The static pass rate was **100% of proposed edits**. Each repository receives credit for its proposed replacements only if the dry-run count equals the applied count, issue count does not rise, and no file/rule/symbol combination increases in multiplicity. When edits occur, findings must decrease. A second dry-run must propose zero edits. A dash means no eligible changes. These checks cannot establish functional equivalence, working network authentication or a successful runtime migration.
 
-Five Python findings per project, chosen across distinct rules from the filtered line reviews. A true positive means the indicated legacy reference occurs on the line and matches the [migration guide](https://www.bittensor.com/docs/migration). This does not establish reachability. The sample deliberately emphasizes identifiable SDK constructs and excludes non-Python files.
+## Manual review and limitations
 
-| Project | File and line | Rule | Label | Reason |
-| --- | --- | --- | --- | --- |
-| Template | docs/stream_tutorial/config.py:8 | 011 | True positive | Old SDK logger configuration |
-| Template | docs/stream_tutorial/config.py:88 | 010 | True positive | Client registers SDK arguments |
-| Template | docs/stream_tutorial/miner.py:46 | 014 | True positive | Flat client metagraph read |
-| Template | docs/stream_tutorial/protocol.py:9 | 004 | True positive | Retired streaming base class |
-| Template | template/mock.py:65 | 003 | True positive | Legacy request model construction |
-| Data Universe | common/metagraph_syncer.py:37 | 011 | True positive | SDK logging call |
-| Data Universe | common/old_protocol.py:25 | 003 | True positive | Old request superclass, even if retained for compatibility |
-| Data Universe | dynamic_desirability/desirability_retrieval.py:316 | 010 | True positive | Wallet receives a config object |
-| Data Universe | neurons/config.py:257 | 001 | True positive | Argument registration on retired server class |
-| Data Universe | tests/integration/test_protocol.py:135 | 002 | True positive | Legacy client construction in integration test |
-| Zeus | neurons/miner.py:54 | 011 | True positive | SDK logger invoked directly |
-| Zeus | neurons/validator.py:90 | 010 | True positive | Config keyword in wallet constructor |
-| Zeus | zeus/protocol.py:30 | 003 | True positive | Request type inherits the retired model |
-| Zeus | zeus/base/dendrite.py:23 | 002 | True positive | Removed networking superclass |
-| Zeus | zeus/base/miner.py:284 | 012 | True positive | In-place metagraph refresh |
-| Taohash | taohash/core/chain_data/pool_info.py:6 | 011 | True positive | Imports the old logger from the SDK |
-| Taohash | taohash/core/chain_data/pool_info.py:8 | 017 | True positive | Wallet imported from the separate distribution |
-| Taohash | taohash/core/storage/base_storage.py:34 | 010 | True positive | Calls the legacy SDK config factory |
-| Taohash | taohash/miner/__init__.py:95 | 012 | True positive | Legacy metagraph endpoint collection |
-| Taohash | taohash/miner/__init__.py:119 | 014 | True positive | Flat subnet lookup on the client |
+Review of an earlier pass identified 37 route alerts in validator services (Data Universe and Omega Labs) and five dictionary help strings in BitMind. Tightening the route and literal checks removed those 42 alerts. Two possible literal credentials in Taohash test code remain unconfirmed. No credential values were collected in the report.
 
-Observed sample precision = 20 / (20 + 0) = 100%. There were zero unclear cases in this selected set. No recall measurement or population-wide precision estimate is implied.
+A targeted syntax review checked selected line references against the public API names. The examples below use paths relative to the pinned trees. They include tutorials and historical code.
 
-## Error analysis
+| Repository | Reference | Observed pattern |
+| --- | --- | --- |
+| bittensor-subnet-template | `docs/stream_tutorial/config.py:8` | SDK logging |
+| data-universe | `common/old_protocol.py:25` | Synapse |
+| Zeus | `zeus/protocol.py:30` | Synapse |
+| taohash | `taohash/core/chain_data/pool_info.py:6` | SDK logging import |
+| omegalabs-bittensor-subnet | `docs/stream_tutorial/config.py:86` | SDK argument setup |
+| subnet-2 | No Python finding sampled | Unassessed |
+| time-series-prediction-subnet | `neurons/miner.py:371` | Metagraph read |
+| apex | `src/validator/src/validator/validator.py:313` | Weight submission |
+| pretraining | `neurons/miner.py:243` | Metagraph read |
+| bitmind-subnet | `gas/config.py:19` | SDK config |
 
-The Stage 1 shell regression attributed dotted btcli options to SDK argument parsing. Stage 2 gives those flags their own CLI rule, confines generic options to btcli invocations, and exempts the supported Keyfile namespace. Regression cases also exclude unrelated receipt objects, unrelated self calls and valid environment keys. These corrections were tested separately from the sample.
+This convenience sample includes archived repositories and related template code. A finding can describe a historical usage, a test fixture, an external middleware dependency or documentation. The counts measure review workload. They cannot estimate ecosystem prevalence, detection precision, recall or confirmed vulnerabilities.
 
-Remaining possible false positives include old instructions quoted in documentation, short variable names reused by other libraries, compatibility branches, and constraints that are mutually exclusive under environment markers. The static AST pass cannot reliably resolve dynamic imports, shadowing or wrappers. No subnet, wallet, transaction or SDK was executed.
+## Reproduce
+
+Run from the checkout with Python 3.10+, Git, a temporary directory outside this repository and network access to public GitHub.
+
+```sh
+python scripts/regress_subnets.py
+```
+
+If Git transport is unavailable, run `python scripts/regress_subnets.py --archive`. This uses GitHub's HTTPS ZIP service and checks the recorded commit ID in the ZIP comment and root directory. It skips symbolic links. An archive with export exclusions can differ from a Git checkout, so both modes compare against the same baseline and report differences. A second run via this mode matched all ten checkouts.
+
+The [workflow](.github/workflows/real-subnets.yml) runs weekly and on demand. The script compares pinned identities, coverage, severity counts, status, finding locations including duplicates, edit checks and remaining findings. A failed checkout fails the run. Inspect any differences before accepting a new baseline.
+
+To replace the two JSON reports intentionally, run `python scripts/run_benchmark.py --review`. This prints selected public syntax for human review. Recheck the sample and update the manual review notes and Markdown tables for the new run. The script never pushes or publishes results.

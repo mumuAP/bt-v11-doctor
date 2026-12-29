@@ -51,3 +51,15 @@ a,b{color:#62e8c4}code{color:#f7d887}h2,p{margin:8px 0}</style>
 <body><small>BITTENSOR / V11</small><h1>Migration report</h1><b>""" + escape(header) + (
         "</b>" + "".join("<p>" + escape(i) + "</p>" for i in issues) +
         "".join(rows) + "</body></html>")
+
+
+def review_templates(templates):
+    if not templates:
+        return ""
+    note = ("## Signed HTTP migration (review only)\n\n"
+            "These examples require the SDK and application frameworks separately. "
+            "Configure a trusted receiver, registry and authorization policy. "
+            "Use a shared nonce store for multiple workers. Supply a prepared signer for hashed accounts. "
+            "See https://www.bittensor.com/docs/guides/signed-requests\n")
+    return note + "".join(f"\n### {title}\n\n```python\n{source}```\n"
+                          for title, source in templates.items())

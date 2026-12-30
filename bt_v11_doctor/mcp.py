@@ -14,13 +14,17 @@ def tool(name, description, key=None):
     schema = {"type": "object", "additionalProperties": False, "properties": {}}
     if key:
         schema["properties"][key] = {"type": "string"}
-    if key == "symbol":
+    if key in ("symbol","rule","source"):
         schema["required"] = [key]
     return dict(name=name, description=description, inputSchema=schema,
                 annotations={"readOnlyHint": True, "openWorldHint": name == "chain_runtime_status"})
 
 
 TOOLS = [
+    tool("check_snippet", "Check a Python snippet offline.", "source"),
+    tool("preview_fix", "Preview redacted safe changes without writing.", "path"),
+    tool("explain_rule", "Explain a rule ID.", "rule"),
+    tool("migration_plan", "Return prioritized tasks without writing.", "path"),
     tool("doctor_env", "Inspect SDK metadata and project dependencies under root.", "path"),
     tool("scan_repo", "Scan a path under root offline. Returns findings without source.", "path"),
     tool("lookup_v11_replacement", "Look up a v10 symbol or check an error name.", "symbol"),
@@ -35,13 +39,28 @@ def call(params, root):
     if not isinstance(args, dict) or any(
             k not in schema["properties"] or not isinstance(v, str) for k, v in args.items()):
         raise ValueError()
+    if name == "check_snippet":
+        from . import scan_source
+        return scan_source(args["source"])
+    if name == "explain_rule":
+        from .extension import explain
+        return explain(args["rule"])
     if name == "chain_runtime_status":
         return catalogs.runtime()
     if name == "lookup_v11_replacement":
         return rules.lookup(args["symbol"], catalogs.load()[0])
+    root = root.resolve()
     path = (root / args.get("path", ".")).resolve()
     if not path.is_relative_to(root):
         raise ValueError()
+    if name == "preview_fix":
+        from .actions import fix
+        return {"preview": fix(path)}
+    if name == "migration_plan":
+        from .actions import priority
+        data = scan(path)
+        return dict(tasks=[dict(f, priority=priority(f)) for f in sorted(data["findings"], key=priority)],
+                    issues=data["issues"], status=data["status"])
     return (doctor if name == "doctor_env" else scan)(path)
 
 

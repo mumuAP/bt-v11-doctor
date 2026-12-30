@@ -189,7 +189,7 @@ class Project(unittest.TestCase):
         results = [json.loads(s)["result"] for s in out.splitlines()]
         self.assertEqual(len(results), 5)
         self.assertEqual(results[0]["protocolVersion"], "2025-03-26")
-        self.assertEqual(len(results[1]["tools"]), 4)
+        self.assertEqual(len(results[1]["tools"]), 8)
         self.assertIn("BLOCKED", str(results[2]))
         self.assertIn("BTV11-001", str(results[-1]))
 

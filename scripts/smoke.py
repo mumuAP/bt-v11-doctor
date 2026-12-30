@@ -27,5 +27,5 @@ requests = [dict(jsonrpc="2.0", id=1, method="initialize", params={"protocolVers
             dict(jsonrpc="2.0", method="notifications/initialized"),
             dict(jsonrpc="2.0", id=2, method="tools/list")]
 responses = run("mcp", "--root", new, stdin="".join(json.dumps(r) + "\n" for r in requests))
-assert len(json.loads(responses.splitlines()[1])["result"]["tools"]) == 4
+assert len(json.loads(responses.splitlines()[1])["result"]["tools"]) == 8
 print("CLI gates, SARIF, fix, tasks and MCP passed.")

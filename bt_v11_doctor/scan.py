@@ -228,7 +228,10 @@ def text_hits(source, emit, dependencies=False):
 
 
 
-def scan(path, sync=False, live=False, dependencies=False, *, baseline=None, changed_since=None):
+def scan(path, sync=False, live=False, dependencies=False, *, baseline=None, changed_since=None, plugins=False):
+    if plugins:
+        from . import extension
+        hooks = extension.installed()
     from . import team
     cfg = team.settings(Path(path))
     paths = team.changed(Path(path), changed_since)
@@ -268,6 +271,8 @@ def scan(path, sync=False, live=False, dependencies=False, *, baseline=None, cha
                 python_hits(content, emit, rel)
             else:
                 text_hits(content, emit, dependencies)
+            if plugins:
+                findings.extend(extension.run(hooks, rel, content))
             if "noqa" in content.lower():
                 suppressed[rel] = team.ignores(content, file.suffix.lower() == ".py")
         except (ValueError, OSError, SyntaxError, RecursionError, OverflowError) as exc:

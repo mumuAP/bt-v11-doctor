@@ -157,7 +157,7 @@ class StageTwo(unittest.TestCase):
             self.assertIn("replacement", data, key)
 
     def test_mcp(self):
-        self.assertEqual(len(mcp.TOOLS), 4)
+        self.assertEqual(len(mcp.TOOLS), 8)
         with self.assertRaises(ValueError):
             mcp.call(dict(name="scan_repo", arguments={"path": "../outside"}), self.root)
 

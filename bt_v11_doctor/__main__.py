@@ -22,6 +22,9 @@ def main():
     check.add_argument("path")
     check.add_argument("--fail-on", choices=("never", "blocker", "warning"), default="never")
     check.add_argument("--format", choices=("text", "json", "html", "sarif", "github", "markdown"), default="text")
+    commands.add_parser("explain", help="Explain a rule").add_argument("rule")
+    commands.add_parser("init-agent", help="Print a suggested AGENTS.md section")
+    check.add_argument("--plugins", action="store_true", help="Run explicitly trusted installed extensions")
     check.add_argument("--baseline", type=Path)
     check.add_argument("--changed-since")
     check.add_argument("--live-rpc", action="store_true")
@@ -45,6 +48,9 @@ def main():
     server.add_argument("--root", default=".")
     args = parser.parse_args()
     try:
+        if args.cmd in ("explain", "init-agent"):
+            from .extension import explain, AGENT
+            print(AGENT if args.cmd == "init-agent" else json.dumps(explain(args.rule), indent=2))
         if args.cmd == "vectors":
             from .vectors import run
             checks = run()
@@ -69,7 +75,7 @@ def main():
                         print(key, json.dumps(value, ensure_ascii=False))
                 print(report.render(data["code"]))
         if args.cmd == "scan":
-            data = scan(args.path, args.sync_catalog, args.live_rpc, baseline=args.baseline, changed_since=args.changed_since)
+            data = scan(args.path, args.sync_catalog, args.live_rpc, baseline=args.baseline, changed_since=args.changed_since, plugins=args.plugins)
             content = report.render(data, args.format, not args.output and sys.stdout.isatty()
                                     and "NO_COLOR" not in os.environ)
             if args.output:

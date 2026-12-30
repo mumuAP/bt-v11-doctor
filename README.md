@@ -103,6 +103,10 @@ When retiring Axon or Dendrite, inspect the FastAPI and httpx templates in `fix 
 
 For a browser preview from this checkout, follow the [five-minute guide](OUTSIDE_TESTER_GUIDE.md). The unsafe preset includes a complete illustrative diff. Custom input produces a masked review diff. Copying the MCP task exports structured guidance without sending source to an agent.
 
+## Which tool for which job
+
+Start here for source-level SDK evidence, reviewable patches and migration tasks. For a second preflight consider bt-ready or Subnet Doctor. Tauway helps start a new service, BTAUTH Lab exercises HTTP implementations, simnet tests chain interactions in simulation and TaoTrace investigates observed failures. See [the dated comparison and pinned sources](docs/COMPARISON.md).
+
 ## Quick start
 
 Run these commands in the same environment you want to inspect.

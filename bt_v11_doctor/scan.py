@@ -228,7 +228,11 @@ def text_hits(source, emit, dependencies=False):
 
 
 
-def scan(path, sync=False, live=False, dependencies=False):
+def scan(path, sync=False, live=False, dependencies=False, *, baseline=None, changed_since=None):
+    from . import team
+    cfg = team.settings(Path(path))
+    paths = team.changed(Path(path), changed_since)
+    suppressed = {}
     root = Path(path)
     index, source = catalogs.load(sync)
     findings, errors = [], []
@@ -237,8 +241,10 @@ def scan(path, sync=False, live=False, dependencies=False):
     for file in files(root, errors):
         if dependencies and not manifest(file):
             continue
-        count += 1
         rel = file.relative_to(root).as_posix() if file != root else root.name
+        if team.exclude(rel, cfg, paths):
+            continue
+        count += 1
         hits = set()
 
         def emit(number, symbol, line):
@@ -262,6 +268,8 @@ def scan(path, sync=False, live=False, dependencies=False):
                 python_hits(content, emit, rel)
             else:
                 text_hits(content, emit, dependencies)
+            if "noqa" in content.lower():
+                suppressed[rel] = team.ignores(content, file.suffix.lower() == ".py")
         except (ValueError, OSError, SyntaxError, RecursionError, OverflowError) as exc:
             errors.append(dict(file=rel, line=getattr(exc, "lineno", None),
                                reason="unreadable, oversized or invalid syntax"))
@@ -269,10 +277,11 @@ def scan(path, sync=False, live=False, dependencies=False):
             findings.append(dict(file=rel, line=line, **r.advice(number, symbol, index)))
     audit.reconcile(findings, constraints, intentional, readme_pin,
                     lambda number, key: r.advice(number, key, index))
+    findings, hidden = team.finish(findings, cfg, suppressed, baseline)
     counts = Counter(f["severity"] for f in findings)
     blocked = errors or not count or any(
         f["severity"] == "error" and f["id"] in ("BTV11-017", "BTV11-018", "BTV11-026", "BTV11-027", "BTV11-031") for f in findings)
     return dict(status="BLOCKED" if blocked else "NEEDS-MIGRATION" if findings else "READY",
-                files=count, counts=dict(counts), findings=findings, issues=errors,
+                files=count, suppressed=hidden, suppressed_count=sum(hidden.values()), counts=dict(counts), findings=findings, issues=errors,
                 catalog=dict(source=source, utc=index["utc"], **{k: len(index[k]) for k in catalogs.KEYS}),
                 runtime=catalogs.runtime(live))

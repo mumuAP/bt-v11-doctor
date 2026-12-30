@@ -13,10 +13,23 @@ def summary(data):
             if chain["status"] == "live" else "Offline / " + chain["reason"])
     cat = data["catalog"]
     return (f"{data['status']} | {data['files']} files | {len(data['findings'])} findings | "
-            f"{len(data['issues'])} incomplete | {live} | {cat['source']} {cat['utc']}")
+            f"{data.get('suppressed_count',0)} suppressed | {len(data['issues'])} incomplete | {live} | {cat['source']} {cat['utc']}")
 
 
 def render(data, fmt="text", color=False):
+    if fmt == "github":
+        def escape_field(value):
+            for a,b in [("%","%25"),("\r","%0D"),("\n","%0A"),(":","%3A"),(",","%2C")]:
+                value = value.replace(a,b)
+            return value
+        return "\n".join("::{} file={},line={},title={}::{}".format(
+            "notice" if f["severity"] == "info" else f["severity"], escape_field(f["file"]),
+            f["line"], f["id"], escape_field(f["reason"])) for f in data["findings"])
+    if fmt == "markdown":
+        from urllib.parse import quote
+        return "\n".join(["## Migration summary", "", summary(data), ""] + [
+            f'- {f["severity"]} [{f["id"]}]({f["docs"]}) at `{quote(f["file"])}:{f["line"]}` {f["reason"]}'
+            for f in data["findings"]])
     if fmt == "sarif":
         from .sarif import export
         return json.dumps(export(data), indent=2)

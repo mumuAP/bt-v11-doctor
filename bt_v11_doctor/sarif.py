@@ -15,7 +15,7 @@ def export(data):
         msg = f"{hit['symbol']} — {hit['replacement']} [{hit['check']['status']}]"
         if hit["check"].get("catalog"):
             msg += " Catalog lists " + hit["check"]["catalog"]
-        results.append(dict(ruleId=rule, level=level, message={"text": msg},
+        results.append(dict(ruleId=rule, partialFingerprints={"btV11/v1": hit["fingerprint"]}, level=level, message={"text": msg},
                             locations=[{"physicalLocation": physical}]))
     driver = dict(name="bt-v11-doctor", version=__version__, rules=list(rules.values()),
                   informationUri="https://github.com/mumuAP/bt-v11-doctor")

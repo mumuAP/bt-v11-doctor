@@ -155,6 +155,8 @@ def fix(path, apply=False, *, unsafe=False, select=None, diff_out=None):
             if selected and rid not in selected:
                 continue
             lines, changes = edit_plan(file, text)
+            changes = {i: change for i, change in changes.items()
+                       if any(f["line"] == i+1 and f["id"] == rid for f in hits)}
             if not changes:
                 continue
             for i, (old, new) in changes.items():

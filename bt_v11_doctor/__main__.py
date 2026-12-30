@@ -21,7 +21,9 @@ def main():
     check = commands.add_parser("scan", help="Analyze files without importing a project")
     check.add_argument("path")
     check.add_argument("--fail-on", choices=("never", "blocker", "warning"), default="never")
-    check.add_argument("--format", choices=("text", "json", "html", "sarif"), default="text")
+    check.add_argument("--format", choices=("text", "json", "html", "sarif", "github", "markdown"), default="text")
+    check.add_argument("--baseline", type=Path)
+    check.add_argument("--changed-since")
     check.add_argument("--live-rpc", action="store_true")
     check.add_argument("--sync-catalog", action="store_true")
     check.add_argument("--output", "-o", type=Path)
@@ -67,7 +69,7 @@ def main():
                         print(key, json.dumps(value, ensure_ascii=False))
                 print(report.render(data["code"]))
         if args.cmd == "scan":
-            data = scan(args.path, args.sync_catalog, args.live_rpc)
+            data = scan(args.path, args.sync_catalog, args.live_rpc, baseline=args.baseline, changed_since=args.changed_since)
             content = report.render(data, args.format, not args.output and sys.stdout.isatty()
                                     and "NO_COLOR" not in os.environ)
             if args.output:

@@ -27,6 +27,9 @@ def main():
     check.add_argument("--output", "-o", type=Path)
     fix = commands.add_parser("fix", help="Preview redacted mechanical edits")
     fix.add_argument("path")
+    fix.add_argument("--unsafe", action="store_true")
+    fix.add_argument("--select", help="Comma-separated BTV11 IDs")
+    fix.add_argument("--diff-out", type=Path, help="Private zero-context patch for git apply --unidiff-zero")
     mode = fix.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--apply", action="store_true")
@@ -71,7 +74,7 @@ def main():
                 return 1
         if args.cmd == "fix":
             print("APPLIED" if args.apply else "PREVIEW")
-            print(actions.fix(args.path, args.apply), end="")
+            print(actions.fix(args.path, args.apply, unsafe=args.unsafe, select=args.select, diff_out=args.diff_out), end="")
         if args.cmd == "tasks":
             print(actions.tasks(args.path, args.out), "tasks in MIGRATION_TASKS.md and MIGRATION_TASKS.json")
     except FileExistsError:

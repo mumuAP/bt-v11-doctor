@@ -7,22 +7,22 @@ import warnings
 METHODS = {"debug", "info", "warning", "error", "critical", "exception"}
 
 
-def logging_plan(source):
+def logging_plan(source, mixed=False):
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             encoding, _ = tokenize.detect_encoding(io.BytesIO(source.encode("utf-8")).readline)
             if encoding != "utf-8":
                 return None
-            return plan(source, ast.parse(source))
+            return plan(source, ast.parse(source), mixed)
     except (SyntaxError, ValueError, RecursionError, UnicodeError):
         return None
 
 
-def plan(source, tree):
+def plan(source, tree, mixed=False):
     imports = {a.asname or a.name: (a.name, stmt.lineno)
                for stmt in tree.body if isinstance(stmt, ast.Import) for a in stmt.names}
-    sdk = {name for name in ("bt", "bittensor") if imports.get(name, ("",))[0] == "bittensor"}
+    sdk = {name for name, (module, _) in imports.items() if module == "bittensor"}
     if not sdk:
         return None
     protected = sdk | {"logging"}
@@ -50,6 +50,9 @@ def plan(source, tree):
                 and not call.keywords and n.lineno == n.end_lineno
                 and n.lineno > imports[n.value.id][1]
                 and n.lineno > imports.get("logging", ("", 0))[1]):
+            if isinstance(n.ctx, ast.Load) and isinstance(parent, ast.Attribute) and (
+                    mixed or parent.attr in {"add_args", "set_debug", "set_trace"}):
+                continue
             return None
         spans.append((n.lineno - 1, n.col_offset, n.end_col_offset, n.value.id + ".logging"))
     if not spans:

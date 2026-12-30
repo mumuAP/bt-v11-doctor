@@ -104,7 +104,10 @@ def replace_file(path, before, after):
         name.unlink(missing_ok=True)
 
 
-def fix(path, apply=False):
+def fix(path, apply=False, *, unsafe=False, select=None, diff_out=None):
+    from . import rewrite
+    selected = rewrite.rule_set(select)
+    planned, patches = [], []
     root = Path(path)
     report = scan(root)
     output, covered = [], set()
@@ -128,20 +131,29 @@ def fix(path, apply=False):
         text = before.decode("utf-8-sig")
         masked = [f"line {i}\n" for i in range(len(text.splitlines()))]
         updated = masked.copy()
+        hits = [f for f in findings if f["file"] == rel]
+        if diff_out and (env or rewrite.SENSITIVE.search(text) or any(f["id"] == "BTV11-031" for f in hits)):
+            continue
         if py:
-            plan = edits.logging_plan(text)
+            try:
+                plan = rewrite.python_plan(text, hits, unsafe, selected)
+            except (SyntaxError, ValueError, UnicodeError, RecursionError):
+                continue
             if not plan:
                 continue
             after, spans, insertion = plan
-            for i, _, _, name in spans:
+            for i, _, _, new, rid, name in spans:
                 masked[i] = name + ".<redacted>\n"
-                updated[i] = "logging.<redacted>\n"
-                covered.add((rel, i + 1, "BTV11-011"))
+                updated[i] = rid + " " + ("logging" if rid == "BTV11-011" else "review replacement") + ".<redacted>\n"
+                covered.add((rel, i+1, rid))
             if insertion is not None:
                 updated.insert(insertion, "import logging\n")
             applied += len(spans)
             redacted += len(spans)
         else:
+            rid = "BTV11-016" if env else "BTV11-017"
+            if selected and rid not in selected:
+                continue
             lines, changes = edit_plan(file, text)
             if not changes:
                 continue
@@ -154,8 +166,22 @@ def fix(path, apply=False):
                 redacted += int(env)
             after = "".join(lines).encode("utf-8")
         output.extend(difflib.unified_diff(masked, updated, "a/" + rel, "b/" + rel, n=0))
-        if apply:
-            replace_file(file, before, bom + after)
+        planned.append((file, before, bom + after))
+        if diff_out:
+            patches.append(rewrite.patch(rel, before, bom + after))
+    if diff_out:
+        with Path(diff_out).open("xb") as target:
+            target.write("".join(patches).encode())
+    if apply:
+        done = []
+        try:
+            for change in planned:
+                replace_file(*change)
+                done.append(change)
+        except BaseException:
+            for file, before, after in reversed(done):
+                replace_file(file, after, before)
+            raise
     skipped = [f for f in findings if (f["file"], f["line"], f["id"]) not in covered]
     for f in skipped:
         if f["id"] in ("BTV11-011", "BTV11-017", "BTV11-018", "BTV11-027", "BTV11-028", "BTV11-029", "BTV11-030", "BTV11-031"):

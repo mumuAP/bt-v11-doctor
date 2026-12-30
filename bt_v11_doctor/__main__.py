@@ -36,6 +36,9 @@ def main():
     tasks = commands.add_parser("tasks", help="Generate Markdown and JSON worklists")
     tasks.add_argument("path")
     tasks.add_argument("--out", type=Path)
+    skeleton = commands.add_parser("scaffold", help="Generate a new review directory")
+    skeleton.add_argument("path")
+    skeleton.add_argument("--out", required=True)
     server = commands.add_parser("mcp", help="Run a read-only stdio server")
     server.add_argument("--root", default=".")
     args = parser.parse_args()
@@ -47,6 +50,9 @@ def main():
                 print("PASS" if ok else "FAIL", label)
             print(f"btauth/1: {sum(checks.values())}/{len(checks)} passed (offline fixtures only)")
             return int(not all(checks.values()))
+        if args.cmd == "scaffold":
+            from .scaffold import scaffold
+            print(scaffold(args.path, args.out), "models generated for review. Configure auth and implement TODOs.")
         if args.cmd == "mcp":
             return mcp.serve(args.root)
         if args.cmd == "doctor":

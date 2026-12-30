@@ -1958,6 +1958,366 @@ const hints = {
       }
     }
   ],
+  "sub.get_existential_deposit": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.balances.existential_deposit(...)",
+    {
+      "status": "verified",
+      "read": "existential_deposit",
+      "expected": "sub.balances.existential_deposit",
+      "catalog": "sub.balances.existential_deposit",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.balances.existential_deposit",
+        "status": "verified",
+        "parameters": {}
+      }
+    }
+  ],
+  "sub.get_stake_info_for_coldkey": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.staking.stake_for_coldkey(...)",
+    {
+      "status": "verified",
+      "read": "stake_for_coldkey",
+      "expected": "sub.staking.stake_for_coldkey",
+      "catalog": "sub.staking.stake_for_coldkey",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.staking.stake_for_coldkey",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "coldkey_ss58": true
+        }
+      }
+    }
+  ],
+  "sub.get_stake_info_for_coldkeys": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.staking.stake_for_coldkeys(...)",
+    {
+      "status": "verified",
+      "read": "stake_for_coldkeys",
+      "expected": "sub.staking.stake_for_coldkeys",
+      "catalog": "sub.staking.stake_for_coldkeys",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.staking.stake_for_coldkeys",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "coldkey_ss58s": true
+        }
+      }
+    }
+  ],
+  "sub.get_staking_hotkeys": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.staking.staking_hotkeys(...)",
+    {
+      "status": "verified",
+      "read": "staking_hotkeys",
+      "expected": "sub.staking.staking_hotkeys",
+      "catalog": "sub.staking.staking_hotkeys",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.staking.staking_hotkeys",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "coldkey_ss58": true
+        }
+      }
+    }
+  ],
+  "sub.get_auto_stakes": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.staking.auto_stake_all(...)",
+    {
+      "status": "verified",
+      "read": "auto_stake_all",
+      "expected": "sub.staking.auto_stake_all",
+      "catalog": "sub.staking.auto_stake_all",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.staking.auto_stake_all",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "coldkey_ss58": true
+        }
+      }
+    }
+  ],
+  "sub.get_subnet_burn_cost": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.subnets.subnet_registration_cost(...)",
+    {
+      "status": "verified",
+      "read": "subnet_registration_cost",
+      "expected": "sub.subnets.subnet_registration_cost",
+      "catalog": "sub.subnets.subnet_registration_cost",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.subnets.subnet_registration_cost",
+        "status": "verified",
+        "parameters": {
+          "block": false
+        }
+      }
+    }
+  ],
+  "sub.recycle": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.subnets.burn(...)",
+    {
+      "status": "verified",
+      "read": "burn",
+      "expected": "sub.subnets.burn",
+      "catalog": "sub.subnets.burn",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.subnets.burn",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "netuid": true
+        }
+      }
+    }
+  ],
+  "sub.get_subnet_reveal_period_epochs": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.hyperparameters.reveal_period(...)",
+    {
+      "status": "verified",
+      "read": "reveal_period",
+      "expected": "sub.hyperparameters.reveal_period",
+      "catalog": "sub.hyperparameters.reveal_period",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.hyperparameters.reveal_period",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "netuid": true
+        }
+      }
+    }
+  ],
+  "sub.blocks_since_last_update": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.epochs.blocks_since_last_update(...)",
+    {
+      "status": "verified",
+      "read": "blocks_since_last_update",
+      "expected": "sub.epochs.blocks_since_last_update",
+      "catalog": "sub.epochs.blocks_since_last_update",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.epochs.blocks_since_last_update",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "mechid": false,
+          "netuid": true,
+          "uid": true
+        }
+      }
+    }
+  ],
+  "sub.get_delegate_by_hotkey": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.delegation.delegate(...)",
+    {
+      "status": "verified",
+      "read": "delegate",
+      "expected": "sub.delegation.delegate",
+      "catalog": "sub.delegation.delegate",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.delegation.delegate",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "hotkey_ss58": true
+        }
+      }
+    }
+  ],
+  "sub.is_hotkey_delegate": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.delegation.is_delegate(...)",
+    {
+      "status": "verified",
+      "read": "is_delegate",
+      "expected": "sub.delegation.is_delegate",
+      "catalog": "sub.delegation.is_delegate",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.delegation.is_delegate",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "hotkey_ss58": true
+        }
+      }
+    }
+  ],
+  "sub.get_children_pending": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.delegation.pending_children(...)",
+    {
+      "status": "verified",
+      "read": "pending_children",
+      "expected": "sub.delegation.pending_children",
+      "catalog": "sub.delegation.pending_children",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.delegation.pending_children",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "hotkey_ss58": true,
+          "netuid": true
+        }
+      }
+    }
+  ],
+  "sub.query_identity": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.identity.identity(...)",
+    {
+      "status": "verified",
+      "read": "identity",
+      "expected": "sub.identity.identity",
+      "catalog": "sub.identity.identity",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.identity.identity",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "coldkey_ss58": true
+        }
+      }
+    }
+  ],
+  "sub.get_all_commitments": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.subnets.commitments(...)",
+    {
+      "status": "review",
+      "read": "commitments",
+      "expected": "sub.subnets.commitments",
+      "catalog": "sub.identity.commitments",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.subnets.commitments",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "netuid": true,
+          "revealed_encoding": false
+        }
+      }
+    }
+  ],
+  "sub.get_commitment_metadata": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.identity.commitment(...)",
+    {
+      "status": "verified",
+      "read": "commitment",
+      "expected": "sub.identity.commitment",
+      "catalog": "sub.identity.commitment",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.identity.commitment",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "hotkey_ss58": true,
+          "netuid": true
+        }
+      }
+    }
+  ],
+  "sub.get_revealed_commitment": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.identity.revealed_commitment(...)",
+    {
+      "status": "verified",
+      "read": "revealed_commitment",
+      "expected": "sub.identity.revealed_commitment",
+      "catalog": "sub.identity.revealed_commitment",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.identity.revealed_commitment",
+        "status": "verified",
+        "parameters": {
+          "block": false,
+          "hotkey_ss58": true,
+          "netuid": true
+        }
+      }
+    }
+  ],
+  "sub.get_mev_shield_next_key": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.chain.mev_shield_next_key(...)",
+    {
+      "status": "verified",
+      "read": "mev_shield_next_key",
+      "expected": "sub.chain.mev_shield_next_key",
+      "catalog": "sub.chain.mev_shield_next_key",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.chain.mev_shield_next_key",
+        "status": "verified",
+        "parameters": {
+          "block": false
+        }
+      }
+    }
+  ],
+  "sub.tx_rate_limit": [
+    "BTV11-014",
+    "Flat client API removed",
+    "sub.chain.tx_rate_limit(...)",
+    {
+      "status": "verified",
+      "read": "tx_rate_limit",
+      "expected": "sub.chain.tx_rate_limit",
+      "catalog": "sub.chain.tx_rate_limit",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "sub.chain.tx_rate_limit",
+        "status": "verified",
+        "parameters": {
+          "block": false
+        }
+      }
+    }
+  ],
   "sub.add_stake": [
     "BTV11-014",
     "Flat client API removed",
@@ -2400,6 +2760,86 @@ const hints = {
       "sdk": {
         "version": "11.3.18",
         "path": "bt.Batch",
+        "status": "unknown",
+        "parameters": null
+      },
+      "catalog_status": "verified"
+    }
+  ],
+  "sub.set_delegate_take": [
+    "BTV11-014",
+    "Flat client API removed",
+    "intent = bt.SetTake(...). Inspect client.plan(intent, wallet) and review units and limits before client.execute(intent, wallet).",
+    {
+      "expected": "bt.SetTake",
+      "status": "unknown",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.SetTake",
+        "status": "unknown",
+        "parameters": null
+      },
+      "catalog_status": "verified"
+    }
+  ],
+  "sub.set_perpetual_lock": [
+    "BTV11-014",
+    "Flat client API removed",
+    "intent = bt.SetPerpetualLock(...). Inspect client.plan(intent, wallet) and review units and limits before client.execute(intent, wallet).",
+    {
+      "expected": "bt.SetPerpetualLock",
+      "status": "unknown",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.SetPerpetualLock",
+        "status": "unknown",
+        "parameters": null
+      },
+      "catalog_status": "verified"
+    }
+  ],
+  "sub.remove_proxies": [
+    "BTV11-014",
+    "Flat client API removed",
+    "intent = bt.RemoveProxies(...). Inspect client.plan(intent, wallet) and review units and limits before client.execute(intent, wallet).",
+    {
+      "expected": "bt.RemoveProxies",
+      "status": "unknown",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.RemoveProxies",
+        "status": "unknown",
+        "parameters": null
+      },
+      "catalog_status": "verified"
+    }
+  ],
+  "sub.create_pure_proxy": [
+    "BTV11-014",
+    "Flat client API removed",
+    "intent = bt.CreatePureProxy(...). Inspect client.plan(intent, wallet) and review units and limits before client.execute(intent, wallet).",
+    {
+      "expected": "bt.CreatePureProxy",
+      "status": "unknown",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.CreatePureProxy",
+        "status": "unknown",
+        "parameters": null
+      },
+      "catalog_status": "verified"
+    }
+  ],
+  "sub.kill_pure_proxy": [
+    "BTV11-014",
+    "Flat client API removed",
+    "intent = bt.KillPureProxy(...). Inspect client.plan(intent, wallet) and review units and limits before client.execute(intent, wallet).",
+    {
+      "expected": "bt.KillPureProxy",
+      "status": "unknown",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.KillPureProxy",
         "status": "unknown",
         "parameters": null
       },
@@ -3390,6 +3830,242 @@ const hints = {
     "BTV11-026",
     "Conflicting bittensor constraints across files",
     "Reconcile incompatible bittensor requirements before upgrading.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "set_commitment": [
+    "BTV11-032",
+    "Commitment write moved",
+    "Review bt.calls.Commitments.set_commitment and client.submit_call manually.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.Client.submit_call",
+        "status": "verified",
+        "parameters": {
+          "call": true,
+          "kwargs": false,
+          "wallet": true
+        }
+      }
+    }
+  ],
+  "compose_call": [
+    "BTV11-033",
+    "Legacy call pipeline removed",
+    "Review the typed pallet call and signer policy before using client.submit_call.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.Client.submit_call",
+        "status": "verified",
+        "parameters": {
+          "call": true,
+          "kwargs": false,
+          "wallet": true
+        }
+      }
+    }
+  ],
+  "sign_and_send_extrinsic": [
+    "BTV11-033",
+    "Legacy call pipeline removed",
+    "Review the typed pallet call and signer policy before using client.submit_call.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.Client.submit_call",
+        "status": "verified",
+        "parameters": {
+          "call": true,
+          "kwargs": false,
+          "wallet": true
+        }
+      }
+    }
+  ],
+  "bittensor.core": [
+    "BTV11-034",
+    "Legacy internal import",
+    "Import public v11 SDK types directly. Review retired extrinsics manually.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "E": [
+    "BTV11-035",
+    "Snapshot exposes per-neuron fields",
+    "[n.emission for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.emission",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "R": [
+    "BTV11-035",
+    "Snapshot exposes per-neuron fields",
+    "[n.rank for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.rank",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "T": [
+    "BTV11-035",
+    "Snapshot exposes per-neuron fields",
+    "[n.trust for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.trust",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "active": [
+    "BTV11-035",
+    "Snapshot exposes per-neuron fields",
+    "[n.active for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.active",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "last_update": [
+    "BTV11-035",
+    "Snapshot exposes per-neuron fields",
+    "[n.last_update for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.last_update",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "uids": [
+    "BTV11-035",
+    "Snapshot exposes per-neuron fields",
+    "[n.uid for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.uid",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "validator_permit": [
+    "BTV11-035",
+    "Snapshot exposes per-neuron fields",
+    "[n.validator_permit for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.validator_permit",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "add_liquidity": [
+    "BTV11-036",
+    "Operation retired on chain",
+    "Remove this legacy operation and review current runtime semantics.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "get_root_claim_type": [
+    "BTV11-036",
+    "Operation retired on chain",
+    "Remove this legacy operation and review current runtime semantics.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "modify_liquidity": [
+    "BTV11-036",
+    "Operation retired on chain",
+    "Remove this legacy operation and review current runtime semantics.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "remove_liquidity": [
+    "BTV11-036",
+    "Operation retired on chain",
+    "Remove this legacy operation and review current runtime semantics.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "set_root_claim_type": [
+    "BTV11-036",
+    "Operation retired on chain",
+    "Remove this legacy operation and review current runtime semantics.",
     {
       "status": "guide-only",
       "sdk": {

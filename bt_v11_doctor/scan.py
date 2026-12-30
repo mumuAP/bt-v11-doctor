@@ -93,6 +93,8 @@ def python_hits(source, emit, filename=""):
         if parts[0] in ("bittensor_wallet", "bittensor_cli"):
             emit(17, parts[0].replace("_", "-"), line)
         elif parts[0] == "bittensor":
+            if parts[1:2] == ["core"] and name not in r.SYMBOLS and "weight_utils" not in parts:
+                emit(34, "bittensor.core", line)
             if "weight_utils" in parts:
                 emit(9, "weight_utils", line)
             elif name in ("Keyfile", "Keypair") and len(parts) > 2:
@@ -142,6 +144,15 @@ def python_hits(source, emit, filename=""):
                     clients.add(dotted(target))
                 if kind in ("metagraph", "Metagraph"):
                     graphs.add(dotted(target))
+    clients.add("self.subtensor")
+    graphs.add("self.metagraph")
+    for n in sorted(nodes, key=lambda x: getattr(x, "lineno", 0)):
+        if isinstance(n, (ast.Assign, ast.AnnAssign)) and isinstance(n.value, (ast.Name, ast.Attribute)):
+            for group in (clients, graphs, results):
+                if dotted(n.value) in group:
+                    for target in n.targets if isinstance(n, ast.Assign) else [n.target]:
+                        if dotted(target):
+                            group.add(dotted(target))
     for n in nodes:
         if isinstance(n, ast.Attribute):
             line = n.end_lineno or n.lineno
@@ -156,11 +167,15 @@ def python_hits(source, emit, filename=""):
                 emit(24, "tao", line)
             # Only the direct receiver counts. sub.weights.weights is already namespaced.
             if base in clients or last in ("subtensor", "Subtensor", "AsyncSubtensor"):
+                if n.attr in r.REMOVED:
+                    emit(r.REMOVED[n.attr], n.attr, line)
                 if n.attr in r.READS or n.attr in r.WRITES:
                     if n.attr not in ("weights", "neurons") or id(n) in called:
                         emit(14, n.attr, line)
             if (base in graphs or last in ("metagraph", "Metagraph")) and n.attr in r.MG:
                 emit(12, n.attr, line)
+            if base in graphs and n.attr in r.GRAPH_FIELDS:
+                emit(35, n.attr, line)
         elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
             if n.id not in aliases and n.id in ("AsyncSubtensor", "MockSubtensor", "ExtrinsicResponse", "BalanceTypeError", "BalanceUnitMismatchError"):
                 emit(r.SYMBOLS[n.id], n.id, n.lineno)

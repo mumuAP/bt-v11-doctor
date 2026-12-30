@@ -74,6 +74,41 @@ for i, (name, action) in enumerate(zip(NETWORK, (
                    "bt.http_auth.verify. Advertise the service with bt.ServeAxon.")
 
 
+READS.update({
+    old: (path.split(".")[-1], path) for old, path in {
+        "get_existential_deposit": "balances.existential_deposit",
+        "get_stake_info_for_coldkey": "staking.stake_for_coldkey",
+        "get_stake_info_for_coldkeys": "staking.stake_for_coldkeys",
+        "get_staking_hotkeys": "staking.staking_hotkeys", "get_auto_stakes": "staking.auto_stake_all",
+        "get_subnet_burn_cost": "subnets.subnet_registration_cost", "recycle": "subnets.burn",
+        "get_subnet_reveal_period_epochs": "hyperparameters.reveal_period",
+        "blocks_since_last_update": "epochs.blocks_since_last_update",
+        "get_delegate_by_hotkey": "delegation.delegate", "is_hotkey_delegate": "delegation.is_delegate",
+        "get_children_pending": "delegation.pending_children", "query_identity": "identity.identity",
+        "get_all_commitments": "subnets.commitments", "get_commitment_metadata": "identity.commitment",
+        "get_revealed_commitment": "identity.revealed_commitment",
+        "get_mev_shield_next_key": "chain.mev_shield_next_key", "tx_rate_limit": "chain.tx_rate_limit",
+    }.items()
+})
+WRITES.update(set_delegate_take="SetTake", set_perpetual_lock="SetPerpetualLock",
+              remove_proxies="RemoveProxies", create_pure_proxy="CreatePureProxy", kill_pure_proxy="KillPureProxy")
+GRAPH_FIELDS = {"uids": "uid", "R": "rank", "T": "trust", "E": "emission",
+                "active": "active", "validator_permit": "validator_permit", "last_update": "last_update"}
+REMOVED = {"set_commitment": 32, "compose_call": 33, "sign_and_send_extrinsic": 33,
+           **dict.fromkeys(("add_liquidity", "remove_liquidity", "modify_liquidity",
+                            "get_root_claim_type", "set_root_claim_type"), 36)}
+ADVICE.update({
+    32: {"set_commitment": "Review bt.calls.Commitments.set_commitment and client.submit_call manually."},
+    33: dict.fromkeys(("compose_call", "sign_and_send_extrinsic"),
+                      "Review the typed pallet call and signer policy before using client.submit_call."),
+    34: {"bittensor.core": "Import public v11 SDK types directly. Review retired extrinsics manually."},
+    35: {k: f"[n.{v} for n in mg]" for k, v in GRAPH_FIELDS.items()},
+    36: {k: "Remove this legacy operation and review current runtime semantics." for k,v in REMOVED.items() if v == 36},
+})
+REASONS.update({32: "Commitment write moved", 33: "Legacy call pipeline removed",
+                34: "Legacy internal import", 35: "Snapshot exposes per-neuron fields",
+                36: "Operation retired on chain"})
+
 AUTH_DOC = "https://www.bittensor.com/docs/guides/signed-requests"
 AUTH = {
     27: ("X-Bittensor-Crypto", "Request controls the trusted scheme",
@@ -152,6 +187,10 @@ def advice(number, symbol, index):
             path = "bittensor.metagraph.MetagraphNeuron." + replacement.split()[0][3:]
         if number == 22 and symbol == "extrinsic_fee":
             path = "bittensor.result.ExtrinsicResult.fee"
+    if number == 35:
+        path = "bittensor.metagraph.MetagraphNeuron." + GRAPH_FIELDS[symbol]
+    if number in (32, 33):
+        path = "bt.Client.submit_call"
     sdk.annotate(check, path)
     return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16, 19, 20, 24, 25, 29, 30) else "error",
                 symbol=symbol, reason=reason, replacement=replacement, docs=("https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"

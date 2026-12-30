@@ -1,5 +1,6 @@
 """Evidence-backed rules shared by the CLI and MCP."""
 DOC = "https://www.bittensor.com/docs/migration"
+from . import sdk
 from .legacy import ADVICE, ENV, REASONS, env_key
 PACKAGES = ("bittensor-cli", "bittensor-wallet")
 ORDER = ("Uninstall bittensor-cli and bittensor-wallet BEFORE installing bittensor>=11. "
@@ -20,11 +21,11 @@ MG = {"S": "[n.total_stake for n in mg]", "I": "[n.incentive for n in mg]",
 # Catalog read name, spelling in the migration guide.
 READS = {
     "get_balance": ("balance", "balances.get"), "get_balances": ("balances", "balances.get_many"),
-    "get_stake": ("stake", "staking.get"), "get_stake_for_coldkey": ("stake_for_coldkey", "staking.for_coldkey"),
+    "get_stake": ("stake", "staking.get"), "get_stake_for_coldkey": ("stake_for_coldkey", "staking.stake_for_coldkey"),
     "all_subnets": ("subnets", "subnets.all"), "get_subnets": ("subnets", "subnets.all"),
     "get_all_subnets_info": ("subnets", "subnets.all"), "get_all_subnets_netuid": ("subnets", "subnets.all"),
-    "get_total_subnets": ("subnets", "subnets.all"), "subnet": ("subnet", "subnets.subnet"),
-    "get_subnet_info": ("subnet", "subnets.subnet"), "metagraph": ("metagraph", "subnets.metagraph"),
+    "get_total_subnets": ("subnets", "subnets.all"), "subnet": ("subnet", "subnets.info"),
+    "get_subnet_info": ("subnet", "subnets.info"), "metagraph": ("metagraph", "subnets.metagraph"),
     "get_metagraph": ("metagraph", "subnets.metagraph"), "neurons": ("neurons", "neurons.all"),
     "neurons_lite": ("neurons", "neurons.all"), "get_uid_for_hotkey_on_subnet": ("uid", "neurons.uid"),
     "is_hotkey_registered": ("uid", "neurons.uid"), "get_subnet_price": ("alpha_price", "prices.alpha_price"),
@@ -133,6 +134,25 @@ def advice(number, symbol, index):
     if number == 16:
         reason = "Legacy environment variable"
         replacement = ENV[env_key(symbol)]
+    if number == 14 and symbol == "get_total_subnets":
+        replacement = "len(sub.subnets.all())"
+    if number == 14 and symbol == "get_all_subnets_netuid":
+        replacement = "[item.netuid for item in sub.subnets.all()]"
+    if number == 14 and symbol in ("neurons", "neurons_lite"):
+        replacement = f"sub.neurons.all(netuid, lite={symbol == 'neurons_lite'})"
+    path = check.get("expected", "")
+    if read and "." not in read[1]:
+        path = "bt.Client." + read[1]
+    if not path:
+        path = {7: "bt.Subtensor", 13: "bittensor.result.ExtrinsicResult",
+                15: "bittensor.keyfiles.Keyfile" if symbol == "Keyfile" else "bittensor.wallet.Wallet",
+                27: "bt.http_auth.verify", 28: "bt.http_auth.configure_verifier",
+                29: "bt.http_auth.verify", 30: "bt.http_auth.verify"}.get(number, "")
+        if number == 12 and replacement.startswith("[n."):
+            path = "bittensor.metagraph.MetagraphNeuron." + replacement.split()[0][3:]
+        if number == 22 and symbol == "extrinsic_fee":
+            path = "bittensor.result.ExtrinsicResult.fee"
+    sdk.annotate(check, path)
     return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16, 19, 20, 24, 25, 29, 30) else "error",
                 symbol=symbol, reason=reason, replacement=replacement, docs=("https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
                 if number == 31 else AUTH_DOC if number in AUTH else DOC), check=check)

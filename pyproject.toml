@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bt-v11-doctor"
-version = "0.3.0"
+version = "0.4.0"
 description = "Offline-first migration checks for Bittensor v11"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,4 +22,4 @@ Demo = "https://mumuap.github.io/bt-v11-doctor/"
 packages = ["bt_v11_doctor"]
 
 [tool.setuptools.package-data]
-bt_v11_doctor = ["catalog/snapshot.json"]
+bt_v11_doctor = ["catalog/snapshot.json", "catalog/sdk.json"]

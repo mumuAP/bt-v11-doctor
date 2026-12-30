@@ -4,7 +4,7 @@ from html import escape
 
 def evidence(f):
     check = f["check"]
-    return check["status"] + (" / " + check["catalog"] if check.get("catalog") else "")
+    return "SDK " + check.get("sdk", {}).get("status", "unknown") + " / catalog " + check.get("catalog_status", check["status"]) + (" / " + check["catalog"] if check.get("catalog") else "")
 
 
 def summary(data):

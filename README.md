@@ -12,19 +12,24 @@ A subnet maintainer can change a version pin in seconds. The harder part is find
 
 Migration Doctor checks those assumptions before anyone runs the project. Its CLI and read-only MCP server use the **Python 3.10+ standard library**. Native Windows works for both. The v11 SDK itself targets Python 3.10–3.14 and requires WSL on Windows. No wallet, Docker daemon or SDK installation is needed for the checks.
 
-## Version 0.3.0 · [Release notes](https://github.com/mumuAP/bt-v11-doctor/releases/tag/v0.3.0)
+## Version 0.4.0 (development branch)
 
-[Real subnet benchmark](BENCHMARK.md) · [Agent migration walkthrough](docs/AGENT_WORKFLOW.md) · [Outside tester guide](OUTSIDE_TESTER_GUIDE.md) · [Changelog](CHANGELOG.md)
+[Five·minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md)
+
+The public site follows main. The linked demo·v2.mp4 was recorded before 0.4.0. Serve this checkout locally to see the worker and file picker.
 
 ### Installation and CLI
 
-Use `python -m pip install -e .` from a v0.3.0 checkout or choose one of these commands to install the tagged release. These commands do not depend on a PyPI release of Migration Doctor.
+Install the review branch locally with Python 3.10 or newer.
 
 ```sh
-python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.3.0
-pipx install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.3.0
-uvx --from git+https://github.com/mumuAP/bt-v11-doctor.git@v0.3.0 bt-v11-doctor scan .
+git clone --branch feat/v0.4.0-verified-migration --depth 1 https://github.com/mumuAP/bt-v11-doctor.git
+cd bt-v11-doctor
+python -m pip install -e .
+python demo.py
 ```
+
+**After merge and publication only** the intended release command is `python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.4.0`. The tag has not been published. The remote Action and hook examples below still use the previous public release.
 
 From a checkout on native Windows PowerShell, use the Python launcher.
 
@@ -37,10 +42,13 @@ py -m unittest discover -v
 | Command | Options |
 | --- | --- |
 | doctor [path] | --json |
-| scan PATH | --format text/json/html/sarif, --output FILE, --sync-catalog, --live-rpc, --fail-on never/blocker/warning |
-| fix PATH | --dry-run (default) or --apply |
+| scan PATH | --format text/json/html/sarif/github/markdown, --baseline OLD.json, --changed-since REF, --plugins, --output FILE, --sync-catalog, --live-rpc, --fail-on never/blocker/warning |
+| fix PATH | --dry-run (default) or --apply, --select RULES, --unsafe, --diff-out FILE |
 | tasks PATH | --out DIR |
 | mcp | --root DIR |
+| scaffold PATH | --out NEW_DIRECTORY |
+| explain RULE | Look up a rule |
+| init-agent | Print an AGENTS.md snippet |
 | vectors | Offline btauth/1 checks |
 
 ### CI and code scanning
@@ -78,22 +86,17 @@ repos:
 
 ### Real subnet benchmark
 
-On 2026-12-28 UTC, the 0.3.0 candidate scanned **922 files** across ten pinned MIT repositories. It reported **3,283 findings** (486 errors and 2,797 warnings) with zero incomplete scans. All 635 proposed edits passed repository-level static checks in six temporary checkouts. Four had no eligible edits. After applying those edits, 2,648 findings remained.
+Version 0.4.0 found 3,357 issues in 922 files across ten MIT repositories. Applying the default edits left 2,719. The additional opt-in pass left 1,534. Zero files were reported incomplete. These are static findings including examples, tests and documentation.
 
-| Pinned repository | Files | Findings | Errors | Warnings | Scan ms | Checked / proposed edits | Remaining |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [bittensor-subnet-template](https://github.com/RaoFoundation/bittensor-subnet-template/tree/539b77c30d60dea236ab1c48a3bde7f495caf516) | 50 | 320 | 64 | 256 | 575.61 | 16/16 | 304 |
-| [data-universe](https://github.com/macrocosm-os/data-universe/tree/45adf5a142a19194b30f438f26bb050812911a3e) | 165 | 802 | 102 | 700 | 1884.72 | 123/123 | 679 |
-| [Zeus](https://github.com/Orpheus-AI/Zeus/tree/f4d7826a6bab0d714ed2f91a9f4c686284ec3266) | 63 | 389 | 62 | 327 | 613.05 | 58/58 | 331 |
-| [taohash](https://github.com/latent-to/taohash/tree/1d75f40250102337dc0651a5e762698dbcbd75e4) | 82 | 80 | 36 | 44 | 1535.85 | 2/2 | 78 |
-| [omegalabs-bittensor-subnet](https://github.com/omegalabsinc/omegalabs-bittensor-subnet/tree/b944654004fecf8a281ffef44027175d29d12847) | 105 | 410 | 71 | 339 | 447.39 | 86/86 | 324 |
-| [subnet-2](https://github.com/inference-labs-inc/subnet-2/tree/5019f7be77793c3593ccb78cb1d3510ee117a94a) | 29 | 28 | 0 | 28 | 107.68 | - | 28 |
-| [time-series-prediction-subnet](https://github.com/taoshidev/time-series-prediction-subnet/tree/5660ff464526daaf2fe2d63e6d0a5ad1416071f5) | 110 | 165 | 29 | 136 | 562.20 | - | 165 |
-| [apex](https://github.com/macrocosm-os/apex/tree/1ca51f65e3de62c060d47185c465f3e76d9503c6) | 131 | 31 | 18 | 13 | 585.80 | - | 31 |
-| [pretraining](https://github.com/macrocosm-os/pretraining/tree/2def63f8c860cd51b74398f4101bede799b0010d) | 47 | 40 | 34 | 6 | 155.59 | - | 40 |
-| [bitmind-subnet](https://github.com/BitMind-AI/bitmind-subnet/tree/5fd96727b8f41d8376348f6dd8a11cd5069bce45) | 140 | 1018 | 70 | 948 | 1234.53 | 350/350 | 668 |
+| Category | Initial | After safe | After safe + unsafe |
+| --- | ---: | ---: | ---: |
+| SDK logging | 2490 | 1854 | 706 |
+| Other | 867 | 865 | 828 |
+| Total | 3357 | 2719 | 1534 |
 
-[Methods, revisions and manual review](BENCHMARK.md) cover the limits of these measurements. Run `python scripts/regress_subnets.py` to compare fresh checkouts against the baseline without overwriting it. Add `--archive` to use GitHub ZIP archives when Git fetch is unavailable. The [weekly and manual workflow](.github/workflows/real-subnets.yml) uses Git by default. The [agent walkthrough](docs/AGENT_WORKFLOW.md) shows a separate fixture migration.
+The v0.3.0 scan of the same pins found 3,283 issues and left 2,648 after its default pass. Expanded detection changes the denominator. Use the before and after columns within each run to measure the effect of edits.
+
+See [all repository timings, rule counts and methods](BENCHMARK.md). Run `python scripts/regress_subnets.py --archive` to compare the pinned repositories.
 
 ### Signed HTTP requests
 
@@ -112,7 +115,7 @@ Start here for source-level SDK evidence, reviewable patches and migration tasks
 Run these commands in the same environment you want to inspect.
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/mumuAP/bt-v11-doctor.git
+git clone --branch feat/v0.4.0-verified-migration --depth 1 https://github.com/mumuAP/bt-v11-doctor.git
 cd bt-v11-doctor
 python demo.py
 ```
@@ -157,10 +160,11 @@ The [upgrade sequence](https://www.bittensor.com/docs/migration) matters. Remove
 flowchart LR
   A[Python files] --> B[AST and alias analysis]
   C[Manifests and scripts] --> D[Text checks]
-  B --> E[31 migration rules]
+  B --> E[36 migration rules]
   D --> E
   F[Official catalogs] -->|optional refresh| G[Local index]
   G --> E
+  M[Pinned wheel declarations] --> E
   E --> H[Findings with evidence]
   I[Read-only Finney RPC] -->|optional context| H
   H --> J[Terminal / JSON / HTML]
@@ -196,6 +200,11 @@ Every finding carries a relative path, a one-based line number, severity, rule I
 | 029 | Possible miner handler without verification | Warning. Review the route and its dependencies |
 | 030 | No visible caller policy after verification | Warning. Check the authenticated hotkey or stake |
 | 031 | Possible embedded credential | Error. Remove the literal and rotate exposed credentials |
+| 032 | set_commitment | Review the raw commitment call |
+| 033 | compose_call and sign_and_send_extrinsic | Review the typed call and signer policy |
+| 034 | Legacy core imports | Use public SDK exports |
+| 035 | uids and other graph arrays | Read fields on each neuron |
+| 036 | Retired operations | Check current chain semantics |
 
 Rules 011 and 016 are warnings. Other original rules are errors except explicitly documented legacy pins (018, info). A nearby inline comment or a README line explicitly referring to a legacy or intentional pin can downgrade 018. Rule 015 covers top-level Keyfile and Keypair. Rule 016 includes removed logging, axon and priority families and old CLI config settings. A catalog cannot verify command flags, environment behavior or Python version constraints. These use guide-only evidence.
 
@@ -205,12 +214,13 @@ Rules 011 and 016 are warnings. Other original rules are errors except explicitl
 
 The bundled [snapshot](bt_v11_doctor/catalog/snapshot.json) retains identifiers and available Python paths from the official [reads](https://www.bittensor.com/catalog/reads.json), [intents](https://www.bittensor.com/catalog/intents.json) and [errors](https://www.bittensor.com/catalog/errors.json) catalogs. Its UTC retrieval time travels with each scan. `--sync-catalog` validates all three before replacing the local index in `~/.cache/bt-v11-doctor/`. A failed refresh preserves the last usable snapshot.
 
-For instance, the guide maps `sub.get_balance` to `sub.balances.get`. The bundled catalog associates the read named `balance` with `sub.balances.balance`. Doctor exposes both and marks the recommendation **review**. Confirm the spelling for your installed SDK before editing.
+Each recommendation has `check.sdk` evidence from [the pinned SDK wheel](https://pypi.org/project/bittensor/11.3.18/). Rebuild it with `python scripts/extract_sdk_api.py`. The script verifies SHA-256 and parses Python and stub declarations without importing the SDK. Parameter maps mark required names as true. Both `sub.balances.get(address)` and `sub.balances.balance(coldkey_ss58)` exist. The guide and catalog name different methods, so the catalog flag stays review. The SDK flag independently records the declared path. Dynamic intent exports, non-SDK advice and unresolved declarations can be unknown. A verified path does not certify arguments or semantics.
 
 | Evidence | Interpretation |
 | --- | --- |
-| verified | The indexed Python read path or intent class matches. Argument types and behavior still need tests. |
+| verified | The primary path is declared and the catalog matches. Argument types and behavior still need tests. |
 | review / missing | A different spelling or no matching entry was found. |
+| unknown | No static declaration for this target. Check catalog_status separately. |
 | name-only | The named read exists without an indexed Python path. |
 | reference / guide-only | Error taxonomy counts or guidance outside the machine catalog's scope. |
 
@@ -218,7 +228,18 @@ CLI scans default to offline. `--live-rpc` reads the latest header and runtime v
 
 ## Safe edits and agent handoff
 
-`fix` defaults to a redacted unified diff. It suppresses context and values, so the preview is for review only. `--apply` explicitly enables writes. Eligible edits are the two direct .env wallet/network renames, a standalone unpinned split distribution in an unconstrained requirements file and simple one-argument SDK logging calls with a clear module binding. The latter insert a standard logging import if needed and reparse the edited file. Logging output still depends on configured handlers. The summary counts replaced identifiers, remaining findings and masked payloads (`redacted_secrets`, including ordinary values). Ambiguous bindings, custom levels, removed variables, commands, conflicts and API rewrites require manual review. Files are replaced individually, with no project-wide rollback. Work on a clean branch and inspect changes before merging.
+Start with the redacted preview. Default edits cover direct wallet and network environment renames, isolated split requirements and simple logging calls. A custom level or ambiguous binding can prevent a logging rewrite. With **--unsafe**, the tool can migrate standard calls in mixed logging files, simple graph reads, selected one-to-one SDK reads, direct Wallet imports and extrinsic_fee. Review types, units and behavior before applying.
+
+```sh
+bt-v11-doctor fix ./subnet --dry-run
+bt-v11-doctor fix ./subnet --unsafe --select BTV11-012,BTV11-014 --diff-out review.diff
+git -C ./subnet apply --check --unidiff-zero ../review.diff
+bt-v11-doctor scaffold ./subnet --out ./new-service
+```
+
+Only `--apply` edits input files. Planned writes check for concurrent edits and roll back previously written files on failure. Keep a clean branch. A crash or concurrent change can prevent recovery. Exported zero-context patches contain real changed lines, unlike the console preview. Keep them private. Export skips environment files and suspected secrets. Review before applying with `git apply --unidiff-zero`. Authentication and chain writes remain manual.
+
+The scaffold creates Pydantic models, FastAPI handlers and an httpx client in a new directory. Supply trusted configuration, validate field types and implement business logic. Try `python scripts/echo_case.py` for the [synthetic migration](examples/synthetic-echo).
 
 Tasks group dependency blockers first, API migrations second and warnings last. A useful agent instruction is “Read the worklist. Confirm each replacement against the installed SDK. Propose one patch at a time, preserve units and limits, then test and re-scan. Never sign or submit transactions.”
 
@@ -240,19 +261,20 @@ args = ["mcp", "--root", "C:/path/to/your/subnet"]
 | scan_repo | optional path | Offline findings and catalog checks |
 | lookup_v11_replacement | symbol, e.g. `sub.set_weights` | Guidance or error-name lookup |
 | chain_runtime_status | none | Public Finney runtime or offline state |
+| check_snippet | source | Offline Python findings |
+| preview_fix | optional path | Redacted dry run |
+| explain_rule | rule | Rule and known symbols |
+| migration_plan | optional path | Prioritized tasks without writes |
 
 Reports include filenames and matched public identifiers. Keep private project reports local. The tool does not print environment values or source snippets, execute target code, sign transactions or send repository content to a remote service.
 
-## Checkpoint #2 Prototype Status
+## Current status and known limitations
 
-- Implemented CLI, packaged catalog, read-only MCP, two contrasting fixtures and a [zero-build playground](https://mumuap.github.io/bt-v11-doctor/).
-- Run `python -m unittest discover -v` for the offline suite. It covers all 31 rules, process-level CLI and MCP exchanges, failure handling and redaction.
-- Static analysis uses common receiver names and lightweight alias tracking. Dynamic imports, shadowing, indirect wrappers and complex dependency syntax can produce misses or false positives. The browser uses a smaller pattern matcher. Use the CLI for project-wide results.
-- Live integration with a running v11 subnet, transaction simulation and end-to-end SDK validation remain outside this checkpoint.
-
-Run `node scripts/test_preview.cjs` for the optional browser detector, diff and task checks. Node is only a test tool.
-
-To update browser hints after a rule or bundled snapshot change, run `python export_web.py` and review `docs/rules.js`. GitHub Pages serves `main/docs` directly.
+- Run `python -m unittest discover`, `python scripts/smoke.py` and `node scripts/test_preview.cjs`. The [team guide](docs/API.md) explains suppression, stable fingerprints, baseline filtering and trusted plugins.
+- The browser loads [Pyodide 0.27.7](https://github.com/pyodide/pyodide/tree/0.27.7) (MPL-2.0) from jsDelivr inside a worker. Uploaded content stays local. A blocked download leaves pattern preview only. Limit batches to 50 files and 2 MB. The UI displays up to 150 findings. ZIP compression must be stored or deflated. Use public examples.
+- Run `python export_web.py` to refresh hints and the scanner bundle. For a local parity check use `npm install --prefix .local/pyweb --ignore-scripts pyodide@0.27.7` followed by `node scripts/test_web_ast.cjs`. Node and the web runtime are optional test tools.
+- Aliasing, shadowed names, indirect policies and dynamic calls can defeat static checks. Suppression and changed-file scans intentionally omit evidence. The synthetic case has only been validated statically. No live SDK import, signing, deployment or end-to-end service test is claimed.
+- The Python core has no runtime dependencies. FastAPI, Pydantic, httpx and the SDK appear in application examples only. Install and test them separately in your own environment before use.
 
 ## License
 

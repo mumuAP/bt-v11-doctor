@@ -1,5 +1,7 @@
 # From a v10 fixture to a clean scan
 
+This is a synthetic fixture. The earlier demo-v2.mp4 predates 0.4.0. For a second synthetic exercise with both edit tiers and a generated HTTP scaffold run `python scripts/echo_case.py`. The reviewed changes in [the echo case](../examples/synthetic-echo) are checked statically without a live SDK.
+
 This reproducible exercise gives a coding agent a bounded goal. Retain the read-only subnet observer, move logging to Python and retire the demonstration's network and mutation references. Review a real application's service requirements separately. The fixture intentionally contains no usable wallet.
 
 Run from a fresh checkout in PowerShell. The temporary directory keeps the fixtures unchanged and generated task files outside the scan root.
@@ -39,3 +41,8 @@ py -m unittest tests.test_stage2.StageTwo.test_agent -v
 ```
 
 The test repeats the sequence in an isolated directory. READY establishes a clean static scan within the selected scope. It does not prove behavioral equivalence or runtime connectivity.
+
+
+## Review with an agent
+
+Use `python -m bt_v11_doctor init-agent` to print suggested instructions. Inspect the output before adding it to a local AGENTS.md. Request migration_plan, explain_rule, check_snippet and preview_fix via the [read-only MCP tools](API.md). Inspect SDK parameter evidence, especially unknown dynamic exports. Keep authentication and chain operations under manual control. Run `scan PATH --baseline old.json --fail-on blocker` to gate new errors, then run a full scan before merging.

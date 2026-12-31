@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0] - Unreleased
+
+### Added
+
+- SHA-256 pinned static API index for Bittensor 11.3.18, declaration evidence and five additional rules (032-036).
+- Explicit opt-in migration edits, rule selection, rollback on write failure, private zero-context patches and a Synapse scaffold.
+- Repository policy, inline suppression counts, baseline and changed-file checks, SARIF fingerprints, GitHub annotations and Markdown summaries.
+- Public Python API, optional pytest assertion, trusted entry points, four new read-only MCP tools, explain and init-agent.
+- Pyodide 0.27.7 worker with file and ZIP limits, a synthetic echo case, a 32-snippet synthetic evaluation and two-tier measurements for ten pinned subnets.
+
+### Changed
+
+- Legacy SDK checks now follow additional receivers and distinguish catalog evidence from static declarations. Preserve the 0.3.0 benchmark for comparison.
+- Update the reviewer guide, complementary tool comparison and go-to-market plan. The public video predates this version.
+
 ## [0.3.0] — 2026-12-29
 
 ### Added

@@ -70,7 +70,7 @@ The v0.3.0 scan of the same pins found 3,283 issues and left 2,648 after its def
 
 ## Reproduction and limits
 
-The 0.5.0 scanner (working tree based on `ca3135a`, recorded as modified until committed) processed temporary copies of GitHub archives checked against the fixed commit IDs. No subnet code ran. Each elapsed time covers the initial scan only, with up to four concurrent jobs. Scheduling, machine load and cache state affect these single observations.
+The 0.5.0 scanner at `08c9094190e492771994b51aa54020f05582dec6` processed temporary copies of GitHub archives checked against the fixed commit IDs. No subnet code ran. Each elapsed time covers the initial scan only, with up to four concurrent jobs. Scheduling, machine load and cache state affect these single observations.
 
 The default pass applied 638 edits. The opt-in pass applied 1189 additional edits. A replacement can clear multiple findings. Both passes compared preview and applied counts, checked that no file/rule/symbol multiplicity or issue count increased and required a second preview with zero proposed edits. All ten checkouts passed these checks. Static checks cannot establish functional equivalence. The opt-in changes require human review of argument conventions, types and array consumers.
 

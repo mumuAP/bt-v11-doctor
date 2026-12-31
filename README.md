@@ -2,7 +2,7 @@
 
 **Find v10 code that will break on v11, check the proposed replacements, and give your coding agent a reviewable worklist.**
 
-[Watch the demo](https://mumuap.github.io/bt-v11-doctor/demo-v2.mp4) · [Real subnet benchmark](BENCHMARK.md) · [GitHub Action usage](#ci-and-code-scanning) · [Action definition](action.yml)
+[Watch the demo](https://mumuap.github.io/bt-v11-doctor/demo-v3.mp4) · [Real subnet benchmark](BENCHMARK.md) · [GitHub Action usage](#ci-and-code-scanning) · [Action definition](action.yml)
 
 [Try the browser demo](https://mumuap.github.io/bt-v11-doctor/) · [Official migration guide](https://www.bittensor.com/docs/migration) · [MIT license](LICENSE)
 
@@ -16,7 +16,7 @@ Migration Doctor checks those assumptions before anyone runs the project. Its CL
 
 [Five-minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md)
 
-The public site is built from main and includes the 0.4.0 browser scanner with the Pyodide worker and file picker. The linked demo-v2.mp4 was recorded before 0.4.0.
+The public site is built from main and includes the 0.4.0 browser scanner with the Pyodide worker and file picker. The linked demo-v3.mp4 shows the 0.4.0 release; the earlier demo.mp4 and demo-v2.mp4 are kept in docs/.
 
 ### Installation and CLI
 

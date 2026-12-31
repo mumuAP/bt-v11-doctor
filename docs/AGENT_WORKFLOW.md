@@ -1,6 +1,6 @@
 # From a v10 fixture to a clean scan
 
-This is a synthetic fixture. The earlier demo-v2.mp4 predates 0.4.0. For a second synthetic exercise with both edit tiers and a generated HTTP scaffold run `python scripts/echo_case.py`. The reviewed changes in [the echo case](../examples/synthetic-echo) are checked statically without a live SDK.
+This is a synthetic fixture. The demo-v3.mp4 video shows 0.4.0; the earlier demo-v2.mp4 predates it. For a second synthetic exercise with both edit tiers and a generated HTTP scaffold run `python scripts/echo_case.py`. The reviewed changes in [the echo case](../examples/synthetic-echo) are checked statically without a live SDK.
 
 This reproducible exercise gives a coding agent a bounded goal. Retain the read-only subnet observer, move logging to Python and retire the demonstration's network and mutation references. Review a real application's service requirements separately. The fixture intentionally contains no usable wallet.
 

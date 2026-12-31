@@ -122,15 +122,27 @@ def measure(target, inspect, archive=False):
                   and len(after["issues"]) <= len(data["issues"])
                   and (not count or len(after["findings"]) < len(hits))
                   and "would_apply=0 " in fix(root))
+        def per_rule(report):
+            return dict(sorted(Counter(item["id"] for item in report["findings"]).items()))
+
+        unsafe_preview = fix(root, unsafe=True)
+        extra = int(re.search(r"would_apply=(\d+)", unsafe_preview)[1])
+        changed = int(re.search(r"applied=(\d+)", fix(root, True, unsafe=True))[1])
+        reviewed = scan(root)
+        stable = ("would_apply=0 " in fix(root, unsafe=True)
+                  and extra == changed and not (keys(reviewed) - keys(after))
+                  and len(reviewed["issues"]) <= len(after["issues"]))
         counts = data["counts"]
         result = dict(**target, utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                      by_rule={"before": per_rule(data), "safe": per_rule(after), "unsafe": per_rule(reviewed)},
+                      unsafe_edits=changed, unsafe_after=len(reviewed["findings"]), unsafe_stable=stable,
                       edits=proposed, passed_edits=proposed if passed else 0, after=len(after["findings"]),
                       files=data["files"], total=len(hits), blockers=counts.get("error", 0),
                       warnings=counts.get("warning", 0), info=counts.get("info", 0),
                       incomplete=len(data["issues"]), status=data["status"], ms=ms,
                       top=dict(Counter(h["id"] for h in hits).most_common(5)),
                       locations=[{k: h[k] for k in ("file", "line", "id")} for h in hits])
-        print(url, result["files"], len(hits), proposed, passed, flush=True)
+        print(url, result["files"], len(hits), proposed, passed, changed, stable, flush=True)
         return result
 
 
@@ -157,7 +169,9 @@ def collect(inspect, archive=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--review", action="store_true")
-    report = collect(parser.parse_args().review)
+    parser.add_argument("--archive", action="store_true", help="Use GitHub ZIPs checked against pinned SHAs")
+    args = parser.parse_args()
+    report = collect(args.review, args.archive)
     for name in ("benchmarks/results.json", "docs/benchmark.json"):
         (ROOT / name).write_text(json.dumps(report, separators=(",", ":")) + "\n",
                                  encoding="utf-8", newline="\n")

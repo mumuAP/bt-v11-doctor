@@ -21,11 +21,12 @@ def compare(expected, actual):
     for key, before in old.items():
         after = new[key]
         differences = [field for field in ("files", "incomplete", "blockers", "warnings", "info",
-                                          "status", "total", "edits", "passed_edits", "after")
+                                          "status", "total", "edits", "passed_edits", "after", "by_rule", "unsafe_after",
+                                          "unsafe_edits", "unsafe_stable")
                        if before[field] != after[field]]
         if locations(before) != locations(after):
             differences.append("locations")
-        if after["passed_edits"] != after["edits"]:
+        if after["passed_edits"] != after["edits"] or not after["unsafe_stable"]:
             differences.append("fix safety")
         if differences:
             failures.append(key[0] + " changed " + ", ".join(differences))

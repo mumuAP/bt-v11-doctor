@@ -1,63 +1,79 @@
-# Real subnet benchmark
+# Measured migration results
 
-On 2026-12-28 UTC, the 0.3.0 candidate scanned **922 files** across ten pinned MIT repositories. It reported **3,283 findings** (486 errors and 2,797 warnings) with zero incomplete scans. All 635 proposed edits passed repository-level static checks in six temporary checkouts. Four had no eligible edits. After applying those edits, 2,648 findings remained.
+Windows, 2026-12-31 UTC. [Pinned revisions](benchmarks/targets.json) / [Full per-repository data](benchmarks/results.json) / [Archived v0.3.0 baseline](benchmarks/results-v0.3.0.json)
 
-| Pinned repository | Files | Findings | Errors | Warnings | Scan ms | Checked / proposed edits | Remaining |
+Version 0.4.0 found 3,357 issues in 922 files across ten MIT repositories. Applying the default edits left 2,719. The additional opt-in pass left 1,534. Zero files were reported incomplete. These are static findings including examples, tests and documentation.
+
+| Category | Initial | After safe | After safe + unsafe |
+| --- | ---: | ---: | ---: |
+| SDK logging | 2490 | 1854 | 706 |
+| Other | 867 | 865 | 828 |
+| Total | 3357 | 2719 | 1534 |
+
+The v0.3.0 scan of the same pins found 3,283 issues and left 2,648 after its default pass. Expanded detection changes the denominator. Use the before and after columns within each run to measure the effect of edits.
+
+## Repository detail
+
+| Pinned repository | Files | Errors | Warnings | Initial | Safe remaining | Opt-in remaining | Scan ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [bittensor-subnet-template](https://github.com/RaoFoundation/bittensor-subnet-template/tree/539b77c30d60dea236ab1c48a3bde7f495caf516) | 50 | 320 | 64 | 256 | 575.61 | 16/16 | 304 |
-| [data-universe](https://github.com/macrocosm-os/data-universe/tree/45adf5a142a19194b30f438f26bb050812911a3e) | 165 | 802 | 102 | 700 | 1884.72 | 123/123 | 679 |
-| [Zeus](https://github.com/Orpheus-AI/Zeus/tree/f4d7826a6bab0d714ed2f91a9f4c686284ec3266) | 63 | 389 | 62 | 327 | 613.05 | 58/58 | 331 |
-| [taohash](https://github.com/latent-to/taohash/tree/1d75f40250102337dc0651a5e762698dbcbd75e4) | 82 | 80 | 36 | 44 | 1535.85 | 2/2 | 78 |
-| [omegalabs-bittensor-subnet](https://github.com/omegalabsinc/omegalabs-bittensor-subnet/tree/b944654004fecf8a281ffef44027175d29d12847) | 105 | 410 | 71 | 339 | 447.39 | 86/86 | 324 |
-| [subnet-2](https://github.com/inference-labs-inc/subnet-2/tree/5019f7be77793c3593ccb78cb1d3510ee117a94a) | 29 | 28 | 0 | 28 | 107.68 | - | 28 |
-| [time-series-prediction-subnet](https://github.com/taoshidev/time-series-prediction-subnet/tree/5660ff464526daaf2fe2d63e6d0a5ad1416071f5) | 110 | 165 | 29 | 136 | 562.20 | - | 165 |
-| [apex](https://github.com/macrocosm-os/apex/tree/1ca51f65e3de62c060d47185c465f3e76d9503c6) | 131 | 31 | 18 | 13 | 585.80 | - | 31 |
-| [pretraining](https://github.com/macrocosm-os/pretraining/tree/2def63f8c860cd51b74398f4101bede799b0010d) | 47 | 40 | 34 | 6 | 155.59 | - | 40 |
-| [bitmind-subnet](https://github.com/BitMind-AI/bitmind-subnet/tree/5fd96727b8f41d8376348f6dd8a11cd5069bce45) | 140 | 1018 | 70 | 948 | 1234.53 | 350/350 | 668 |
+| [bittensor-subnet-template](https://github.com/RaoFoundation/bittensor-subnet-template/tree/539b77c30d60dea236ab1c48a3bde7f495caf516) | 50 | 75 | 256 | 331 | 315 | 226 | 465.94 |
+| [data-universe](https://github.com/macrocosm-os/data-universe/tree/45adf5a142a19194b30f438f26bb050812911a3e) | 165 | 110 | 700 | 810 | 684 | 310 | 4061.01 |
+| [Zeus](https://github.com/Orpheus-AI/Zeus/tree/f4d7826a6bab0d714ed2f91a9f4c686284ec3266) | 63 | 73 | 327 | 400 | 342 | 123 | 1323.73 |
+| [taohash](https://github.com/latent-to/taohash/tree/1d75f40250102337dc0651a5e762698dbcbd75e4) | 82 | 42 | 44 | 86 | 84 | 71 | 477.23 |
+| [omegalabs-bittensor-subnet](https://github.com/omegalabsinc/omegalabs-bittensor-subnet/tree/b944654004fecf8a281ffef44027175d29d12847) | 105 | 85 | 339 | 424 | 338 | 249 | 2211.83 |
+| [subnet-2](https://github.com/inference-labs-inc/subnet-2/tree/5019f7be77793c3593ccb78cb1d3510ee117a94a) | 29 | 0 | 28 | 28 | 28 | 28 | 730.86 |
+| [time-series-prediction-subnet](https://github.com/taoshidev/time-series-prediction-subnet/tree/5660ff464526daaf2fe2d63e6d0a5ad1416071f5) | 110 | 33 | 136 | 169 | 169 | 166 | 2724.29 |
+| [apex](https://github.com/macrocosm-os/apex/tree/1ca51f65e3de62c060d47185c465f3e76d9503c6) | 131 | 21 | 13 | 34 | 34 | 32 | 2750.31 |
+| [pretraining](https://github.com/macrocosm-os/pretraining/tree/2def63f8c860cd51b74398f4101bede799b0010d) | 47 | 35 | 6 | 41 | 41 | 38 | 440.11 |
+| [bitmind-subnet](https://github.com/BitMind-AI/bitmind-subnet/tree/5fd96727b8f41d8376348f6dd8a11cd5069bce45) | 140 | 86 | 948 | 1034 | 684 | 291 | 1872.48 |
 
-Each link opens the exact revision. Full SHAs, licenses and archival flags are in [targets](benchmarks/targets.json). The [raw data](benchmarks/results.json) and [browser copy](docs/benchmark.json) include per-repository UTC times, the top five rule counts and every file, line and rule ID. The `blockers` field counts error severity. Readiness labels follow separate rules.
+## Findings by rule
 
-## What was measured
+| Rule | Initial | After safe | After safe + unsafe |
+| --- | ---: | ---: | ---: |
+| BTV11-001 | 14 | 14 | 14 |
+| BTV11-002 | 6 | 6 | 6 |
+| BTV11-003 | 36 | 36 | 36 |
+| BTV11-004 | 11 | 11 | 11 |
+| BTV11-005 | 1 | 1 | 1 |
+| BTV11-006 | 2 | 2 | 2 |
+| BTV11-007 | 2 | 2 | 2 |
+| BTV11-008 | 2 | 2 | 2 |
+| BTV11-009 | 5 | 5 | 5 |
+| BTV11-010 | 134 | 134 | 134 |
+| BTV11-011 | 2490 | 1854 | 706 |
+| BTV11-012 | 114 | 114 | 111 |
+| BTV11-013 | 0 | 0 | 0 |
+| BTV11-014 | 116 | 116 | 91 |
+| BTV11-015 | 7 | 7 | 7 |
+| BTV11-016 | 28 | 26 | 26 |
+| BTV11-017 | 34 | 34 | 32 |
+| BTV11-018 | 9 | 9 | 9 |
+| BTV11-019 | 264 | 264 | 264 |
+| BTV11-020 | 0 | 0 | 0 |
+| BTV11-021 | 0 | 0 | 0 |
+| BTV11-022 | 0 | 0 | 0 |
+| BTV11-023 | 0 | 0 | 0 |
+| BTV11-024 | 2 | 2 | 2 |
+| BTV11-025 | 13 | 13 | 13 |
+| BTV11-026 | 0 | 0 | 0 |
+| BTV11-027 | 0 | 0 | 0 |
+| BTV11-028 | 0 | 0 | 0 |
+| BTV11-029 | 0 | 0 | 0 |
+| BTV11-030 | 0 | 0 | 0 |
+| BTV11-031 | 2 | 2 | 2 |
+| BTV11-032 | 4 | 4 | 4 |
+| BTV11-033 | 3 | 3 | 3 |
+| BTV11-034 | 7 | 7 | 7 |
+| BTV11-035 | 51 | 51 | 44 |
+| BTV11-036 | 0 | 0 | 0 |
 
-The Windows run used the local 0.3.0 candidate on base `667b884c71c5944aa5defa64c00dca4e86c4a915`. The working tree contained scanner changes. The SHA-256 of the scanner modules with normalized line endings was `7d43c478d1c25f90a88d7f81b6f6801e5f89ba3bff8aa0631df6ff1e56315e39`.
+## Reproduction and limits
 
-The runner fetches each pinned commit into a new temporary Git directory and checks its detached HEAD. It times one offline scan with a monotonic clock, excluding fetch, checkout, edit checks and cleanup. Up to four checkouts run concurrently. Scheduling, machine load and file caches affect these single observations. Timing is descriptive and is excluded from regression gates. No subnet packages were installed or run.
+The scanner at `931f9a1922f1515fbde55df46e8037843b180dbc` processed temporary copies of GitHub archives checked against the fixed commit IDs. No subnet code ran. Each elapsed time covers the initial scan only, with up to four concurrent jobs. Scheduling, machine load and cache state affect these single observations.
 
-## What 635/635 means
+The default pass applied 638 edits. The opt-in pass applied 1189 additional edits. A replacement can clear multiple findings. Both passes compared preview and applied counts, checked that no file/rule/symbol multiplicity or issue count increased and required a second preview with zero proposed edits. All ten checkouts passed these checks. Static checks cannot establish functional equivalence. The opt-in changes require human review of argument conventions, types and array consumers.
 
-The static pass rate was **100% of proposed edits**. Each repository receives credit for its proposed replacements only if the dry-run count equals the applied count, issue count does not rise, and no file/rule/symbol combination increases in multiplicity. When edits occur, findings must decrease. A second dry-run must propose zero edits. A dash means no eligible changes. These checks cannot establish functional equivalence, working network authentication or a successful runtime migration.
+An initial run revealed two cases where changing the Wallet import exposed a previously missed add_args call. A regression test now covers that pattern. Validator middleware, test fixtures and aliases remain sources of possible false positives. The [synthetic accuracy set](docs/COVERAGE.md) is separate from this corpus.
 
-## Manual review and limitations
-
-Review of an earlier pass identified 37 route alerts in validator services (Data Universe and Omega Labs) and five dictionary help strings in BitMind. Tightening the route and literal checks removed those 42 alerts. Two possible literal credentials in Taohash test code remain unconfirmed. No credential values were collected in the report.
-
-A targeted syntax review checked selected line references against the public API names. The examples below use paths relative to the pinned trees. They include tutorials and historical code.
-
-| Repository | Reference | Observed pattern |
-| --- | --- | --- |
-| bittensor-subnet-template | `docs/stream_tutorial/config.py:8` | SDK logging |
-| data-universe | `common/old_protocol.py:25` | Synapse |
-| Zeus | `zeus/protocol.py:30` | Synapse |
-| taohash | `taohash/core/chain_data/pool_info.py:6` | SDK logging import |
-| omegalabs-bittensor-subnet | `docs/stream_tutorial/config.py:86` | SDK argument setup |
-| subnet-2 | No Python finding sampled | Unassessed |
-| time-series-prediction-subnet | `neurons/miner.py:371` | Metagraph read |
-| apex | `src/validator/src/validator/validator.py:313` | Weight submission |
-| pretraining | `neurons/miner.py:243` | Metagraph read |
-| bitmind-subnet | `gas/config.py:19` | SDK config |
-
-This convenience sample includes archived repositories and related template code. A finding can describe a historical usage, a test fixture, an external middleware dependency or documentation. The counts measure review workload. They cannot estimate ecosystem prevalence, detection precision, recall or confirmed vulnerabilities.
-
-## Reproduce
-
-Run from the checkout with Python 3.10+, Git, a temporary directory outside this repository and network access to public GitHub.
-
-```sh
-python scripts/regress_subnets.py
-```
-
-If Git transport is unavailable, run `python scripts/regress_subnets.py --archive`. This uses GitHub's HTTPS ZIP service and checks the recorded commit ID in the ZIP comment and root directory. It skips symbolic links. An archive with export exclusions can differ from a Git checkout, so both modes compare against the same baseline and report differences. A second run via this mode matched all ten checkouts.
-
-The [workflow](.github/workflows/real-subnets.yml) runs weekly and on demand. The script compares pinned identities, coverage, severity counts, status, finding locations including duplicates, edit checks and remaining findings. A failed checkout fails the run. Inspect any differences before accepting a new baseline.
-
-To replace the two JSON reports intentionally, run `python scripts/run_benchmark.py --review`. This prints selected public syntax for human review. Recheck the sample and update the manual review notes and Markdown tables for the new run. The script never pushes or publishes results.
+Run `python scripts/regress_subnets.py --archive` to compare fresh SHA-checked ZIPs without updating the baseline. Omit the flag to fetch with Git. Run `python scripts/run_benchmark.py --archive` only when replacing both reports intentionally. Keep the archived 0.3.0 JSON unchanged.

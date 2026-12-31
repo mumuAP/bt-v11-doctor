@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bittensor v11 Migration Doctor</title>
 <meta name="description" content="Check Python code for Bittensor v11 migration problems locally in your browser.">
-<link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="preview.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="preview.js"></script><script defer src="app.js"></script><script defer src="engine.js"></script>
 </head><body>
 <header><nav><a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M4 17h6l4-10 4 18 4-11 2 3h4" fill="none" stroke="#11150e" stroke-width="2.4"/></svg>bt-v11-doctor</a>
 <div><a href="#quick">Quickstart</a><a href="https://www.bittensor.com/docs/migration">Migration guide ↗</a><a class="repo" href="https://github.com/mumuAP/bt-v11-doctor">GitHub ↗</a></div></nav></header>
@@ -18,10 +18,12 @@
 </div></section>
 <section class="work">
 <div class="bar"><h2>Code check</h2><div class="tools"><button id="clear">Clear</button><button id="stage">v9 CLI + SDK</button><button id="good">Load v11</button><button id="unsafe">Unsafe bt.http_auth verification</button><button id="old">Load v10 example</button></div></div>
+<div id="drop"><label>Drop files or ZIP here <input id="pick" type="file" multiple></label>
+<small id="engine" role="status">Loading Python locally · Pattern preview active</small></div>
 <div class="split">
 <div class="pane">
 <div class="cap"><strong><span>◇</span> &nbsp; subnet.py</strong><small id="state">PYTHON</small></div>
-<div class="edit"><div id="numbers" aria-hidden="true"></div><textarea aria-label="Python source" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" id="code" placeholder="Paste Python here…"></textarea></div></div>
+<div class="edit"><div id="numbers" aria-hidden="true"></div><textarea maxlength="120000" aria-label="Python source" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" id="code" placeholder="Paste Python here…"></textarea></div></div>
 <div class="pane"><div class="tabs" aria-label="Review options">
 <button id="showFindings" aria-pressed="true">Findings <span id="count" aria-live="polite"></span></button>
 <button id="showDiff" aria-pressed="false">Suggested Patch (Unified Diff)</button>
@@ -29,7 +31,7 @@
 <div id="results"></div>
 <div id="diff" hidden></div><div id="agent" hidden><p id="copyState" role="status"></p><pre id="taskText"></pre></div></div>
 </div>
-<div class="foot"><span>◉ &nbsp; Code stays in this tab</span>Pattern preview only. Run the Python CLI for full AST analysis.</div></section>
+<div class="foot"><span>◉ &nbsp; Code stays in this tab</span>50 files / 2 MB max. Edit the snippet to leave batch results.</div></section>
 <section id="bench" hidden><div class="tag">FIELD TEST / PINNED REVISIONS</div>
 <h2>Real subnet benchmark</h2><p id="benchMeta"></p>
 <div id="scores"></div><p>Static findings include documentation and tests. <a href="https://github.com/mumuAP/bt-v11-doctor/blob/main/BENCHMARK.md">Review the sample and limitations ↗</a></p></section>

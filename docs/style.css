@@ -60,3 +60,9 @@ pre{overflow:auto;background:#0b0e0e;padding:15px;border-radius:8px;color:#cbebb
 .add{background:#152d21;color:#acf4b7}.remove{background:#321d20;color:#ffb1ad}.hunk{background:#162937;color:#9ed7ff}
 #agent pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 @media(max-width:800px){#diff,#agent{height:292px}.tabs button{font-size:12px}}
+
+#drop {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border:1px dashed #41543c;border-radius:12px;padding:12px 16px;margin:12px 0;color:#c8d6cd;font-size:13px}
+#pick {max-width:195px;margin-left:8px;color:#99aea2}
+#pick::file-selector-button {background:#253129;color:#c0fc73;border:0;padding:6px;border-radius:6px;cursor:pointer}
+#engine {color:#bef779;font:12px monospace}
+#results button:disabled {overflow-wrap:anywhere;white-space:normal;max-width:55%}

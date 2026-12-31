@@ -48,8 +48,8 @@ $("showTask").onclick = async () => {
   } catch { $("copyState").textContent = "Clipboard unavailable. Select and copy the task below."; }
 };
 
-function card(key, number) {
-  const [id, reason, suggestion, check] = hints[key];
+function card(key, number, hit=null, batch=false) {
+  const [id, reason, suggestion, check] = hit ? [hit.id,hit.reason,hit.replacement,hit.check] : hints[key];
   const row = el("article", "");
   const heading = el("header", "");
   const jump = el("button", "L" + number);
@@ -60,14 +60,15 @@ function card(key, number) {
     source.setSelectionRange(end - lines[number-1].length, end);
     source.scrollTop = Math.max(0, number-4) * parseFloat(getComputedStyle(source).lineHeight);
   };
+  if (batch) {jump.disabled=true; jump.textContent=hit.file+" · L"+number;}
   const doc = el("a", id + " ↗");
-  doc.href = hints[key][4] || "https://www.bittensor.com/docs/migration";
-  findings.push({id, line:number, symbol:key, reason, replacement:suggestion, check, docs:doc.href});
+  doc.href = hit?.docs || hints[key]?.[4] || "https://www.bittensor.com/docs/migration";
+  findings.push(hit || {id, line:number, symbol:key, reason, replacement:suggestion, check, docs:doc.href});
   doc.target = "_blank";
   doc.rel = "noopener";
   heading.append(jump, el("strong", key), doc);
   row.append(heading, el("p", reason), el("code", suggestion));
-  if (check.status === "review") row.append(el("p", "Check SDK spelling. Catalog lists " + check.catalog + "."));
+  if (check.status === "review") row.append(el("p", "Review argument names. Catalog lists " + check.catalog + "."));
   $("results").append(row);
 }
 
@@ -133,7 +134,10 @@ function inspect() {
     $("numbers").append(el("div", i+1, hit ? "hit" : ""));
   });
   $("numbers").scrollTop = source.scrollTop;
-  const isExample = source.value === unsafeExample;
+  finish(count);
+}
+function finish(count,batch=false) {
+  const isExample = !batch && source.value === unsafeExample;
   $("diff").replaceChildren(el("p",count===0 ? "No patch suggestions." :
     isExample ? "Review only · Supply trusted settings before use." : "Redacted review sketch · Do not apply directly."));
   for (const line of previewDiff(findings,isExample)) {
@@ -145,8 +149,8 @@ function inspect() {
   $("count").textContent = count;
   $("state").textContent = count ? "REVIEW" : "PREVIEW";
   $("state").style.color = count ? "#ffbd95" : "#bcf877";
-  if (!count) $("results").append(el("div", source.value.trim() ?
-    "No patterns matched. Confirm with a local AST scan." : "Paste Python or load an example to begin.", "empty"));
+  if (!count && !batch) $("results").append(el("div", source.value.trim() ?
+    "No visible findings. Check the engine and scan coverage above." : "Paste Python or load an example to begin.", "empty"));
   if (count > 150) $("results").append(el("p", "Showing the first 150 matches."));
 }
 source.oninput = inspect;

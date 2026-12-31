@@ -25,3 +25,15 @@ Place `.bt-v11-doctor.json` in the scan root. Example:
 ```
 
 An empty selection means all rules. Use `# noqa: BTV11-011` on a matching line. Suppression counts appear in JSON. Review policy from untrusted branches before enforcing CI. `scan . --baseline old.json --fail-on blocker` consumes previous findings by file, rule and symbol, including multiplicity. Moving an issue within a file retains its identity. One removed occurrence can mask another newly added identical occurrence. `--changed-since HEAD` scans Git changes including untracked eligible files. Empty scans still fail closed under strict gates. Use `--format github` for workflow annotations or `--format markdown` for a job summary.
+
+
+## Optional pytest helper
+
+Use the assertion in any test runner. The package does not import pytest.
+
+```python
+from bt_v11_doctor.testing import assert_migration_ready
+
+def test_migration():
+    assert_migration_ready("examples/migrated-v11-subnet")
+```

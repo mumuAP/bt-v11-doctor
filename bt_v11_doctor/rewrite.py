@@ -41,12 +41,13 @@ def python_plan(text, hits, unsafe, selected):
     # A registry, authentication helper or verifier may be indirect. Leave its file untouched.
     if any(isinstance(n, ast.ImportFrom) and "http_auth" in (n.module or "") or
            isinstance(n, ast.Attribute) and n.attr == "http_auth" or
-           isinstance(n, ast.alias) and "http_auth" in n.name or
-           isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and
-           n.name in {"blacklist", "authorize", "verify", "require_caller"} for n in nodes):
+           isinstance(n, ast.alias) and "http_auth" in n.name for n in nodes):
         return None
     blocked = set()
     for n in nodes:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in {
+                "blacklist", "authorize", "verify", "require_caller"}:
+            blocked.update(range(n.lineno, n.end_lineno + 1))
         if isinstance(n, ast.Call):
             func = dotted(n.func)
             if ("http_auth" in func or func.split(".")[-1] in

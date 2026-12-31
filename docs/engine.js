@@ -52,7 +52,7 @@ function receive({data}) {
     return;
   }
   const r=data.report, batch=queue.batch;
-  mode.textContent="Python AST · "+r.files+" files · "+r.issues.length+" incomplete · "+r.suppressed_count+" suppressed";
+  mode.textContent="Python AST · "+r.files+(r.files===1?" file":" files")+" · "+r.issues.length+" incomplete · "+r.suppressed_count+" suppressed";
   $("results").replaceChildren();
   findings=[];
   const lines=new Set();

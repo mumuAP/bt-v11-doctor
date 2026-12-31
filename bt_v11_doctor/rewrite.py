@@ -28,7 +28,7 @@ def compatible(call, name, path):
     params = sdk.API.get("sub." + path)
     if not params or len(args) > len(expected) or any(isinstance(a, ast.Starred) for a in args):
         return False
-    if set(expected) != {key for key in params if params[key]}:
+    if tuple(key for key in params if params[key]) != expected:
         return False
     return (len(args) + len(call.keywords) == len(expected)
             and {k.arg for k in call.keywords} == set(expected[len(args):]))
@@ -38,14 +38,19 @@ def python_plan(text, hits, unsafe, selected):
     from .scan import dotted
     tree = ast.parse(text)
     nodes = list(ast.walk(tree))
-    if any(isinstance(n, ast.Name) and n.id == "__bt_neuron" for n in nodes):
+    # A registry, authentication helper or verifier may be indirect. Leave its file untouched.
+    if any(isinstance(n, ast.ImportFrom) and "http_auth" in (n.module or "") or
+           isinstance(n, ast.Attribute) and n.attr == "http_auth" or
+           isinstance(n, ast.alias) and "http_auth" in n.name or
+           isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and
+           n.name in {"blacklist", "authorize", "verify", "require_caller"} for n in nodes):
         return None
     blocked = set()
     for n in nodes:
         if isinstance(n, ast.Call):
             func = dotted(n.func)
             if ("http_auth" in func or func.split(".")[-1] in
-                    set(rules.WRITES) | {"plan", "execute", "submit_call", "compose_call",
+                    set(rules.WRITES) | set(rules.WRITES.values()) | set(rules.REMOVED) | {"plan", "execute", "submit_call", "compose_call",
                                           "sign_and_send_extrinsic", "set_commitment", "sign", "verify"}):
                 blocked.update(range(n.lineno, n.end_lineno + 1))
     lines = text.encode().splitlines(True)
@@ -82,7 +87,7 @@ def python_plan(text, hits, unsafe, selected):
         rid = valid.get((n.lineno, name))
         start, end = n.end_col_offset - len(name), n.end_col_offset
         if rid in ("BTV11-012", "BTV11-035") and name in FIELDS:
-            if isinstance(parent, (ast.Attribute, ast.Call, ast.Subscript, ast.AugAssign)):
+            if base == "__bt_neuron" or isinstance(parent, (ast.Attribute, ast.Call, ast.Subscript, ast.AugAssign)):
                 continue
             start = n.col_offset
             if lines[n.lineno-1][start:end] != (base + "." + name).encode():

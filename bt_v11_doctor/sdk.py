@@ -7,7 +7,7 @@ API = INDEX["api"]
 
 
 def annotate(check, path):
-    known = path in API
+    known = path in API and bool(path)
     check["sdk"] = dict(version=INDEX["version"], path=path,
                         status="verified" if known else "unknown",
                         parameters=API.get(path))

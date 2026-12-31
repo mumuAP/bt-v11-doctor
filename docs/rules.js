@@ -291,8 +291,8 @@ const hints = {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "",
-        "status": "unknown",
+        "path": "bt.UnitMismatchError",
+        "status": "verified",
         "parameters": null
       }
     }
@@ -3722,8 +3722,8 @@ const hints = {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "",
-        "status": "unknown",
+        "path": "bt.ExtrinsicResult.events",
+        "status": "verified",
         "parameters": null
       }
     }
@@ -3736,9 +3736,13 @@ const hints = {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "",
-        "status": "unknown",
-        "parameters": null
+        "path": "bt.Client.execute",
+        "status": "verified",
+        "parameters": {
+          "intent": true,
+          "kwargs": false,
+          "wallet": true
+        }
       }
     }
   ],
@@ -3750,9 +3754,9 @@ const hints = {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "",
-        "status": "unknown",
-        "parameters": null
+        "path": "bt.ExtrinsicResult.raise_for_failure",
+        "status": "verified",
+        "parameters": {}
       }
     }
   ],
@@ -3764,9 +3768,12 @@ const hints = {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "",
-        "status": "unknown",
-        "parameters": null
+        "path": "bt.Balance.from_alpha",
+        "status": "verified",
+        "parameters": {
+          "alpha": true,
+          "netuid": true
+        }
       }
     }
   ],
@@ -3792,8 +3799,8 @@ const hints = {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "",
-        "status": "unknown",
+        "path": "bt.UnitMismatchError",
+        "status": "verified",
         "parameters": null
       }
     }
@@ -3806,9 +3813,9 @@ const hints = {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "",
-        "status": "unknown",
-        "parameters": null
+        "path": "bt.Balance.amount",
+        "status": "verified",
+        "parameters": {}
       }
     }
   ],

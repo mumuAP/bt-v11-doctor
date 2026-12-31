@@ -61,3 +61,15 @@ class Rewrite(unittest.TestCase):
         with patch.object(actions, "replace_file", fail), self.assertRaises(OSError):
             actions.fix(self.root, True, unsafe=True)
         self.assertEqual(self.p.read_bytes(), old)
+
+    def test_transaction_boundaries(self):
+        source = "sub.transfer(mg.S)\nintent = bt.SetWeights(weights=sub.get_balance(x))\n"
+        self.p.write_text(source)
+        actions.fix(self.root, True, unsafe=True)
+        self.assertEqual(self.p.read_text(), source)
+
+    def test_indirect_auth(self):
+        source = "from bittensor.http_auth import verify as auth\nauth(sub.get_balance(x))\n"
+        self.p.write_text(source)
+        actions.fix(self.root, True, unsafe=True)
+        self.assertEqual(self.p.read_text(), source)

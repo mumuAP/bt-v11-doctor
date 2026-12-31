@@ -191,6 +191,15 @@ def advice(number, symbol, index):
         path = "bittensor.metagraph.MetagraphNeuron." + GRAPH_FIELDS[symbol]
     if number in (32, 33):
         path = "bt.Client.submit_call"
+    if number == 22:
+        path = {"extrinsic_receipt": "bt.ExtrinsicResult.events",
+                "raise_error": "bt.ExtrinsicResult.raise_for_failure",
+                "mev_protection": "bt.Client.execute"}.get(symbol, path)
+    if number == 23:
+        path = {"Balance.from_tao": "bt.Balance.from_alpha",
+                "BalanceUnitMismatchError": "bt.UnitMismatchError"}.get(symbol, path)
+    if number == 24:
+        path = "bt.Balance.amount"
     sdk.annotate(check, path)
     return dict(id=f"BTV11-{number:03}", severity="warning" if number in (11, 16, 19, 20, 24, 25, 29, 30) else "error",
                 symbol=symbol, reason=reason, replacement=replacement, docs=("https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"

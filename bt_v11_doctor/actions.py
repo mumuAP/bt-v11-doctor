@@ -126,12 +126,14 @@ def fix(path, apply=False, *, unsafe=False, select=None, diff_out=None):
             continue
         if linked(file) or not file.resolve().is_relative_to(root.resolve()):
             raise ValueError("outside root")
+        hits = [f for f in findings if f["file"] == rel]
+        if not hits:
+            continue
         before = file.read_bytes()
         bom = b"\xef\xbb\xbf" if before.startswith(b"\xef\xbb\xbf") else b""
         text = before.decode("utf-8-sig")
         masked = [f"line {i}\n" for i in range(len(text.splitlines()))]
         updated = masked.copy()
-        hits = [f for f in findings if f["file"] == rel]
         if diff_out and (env or rewrite.SENSITIVE.search(text) or any(f["id"] == "BTV11-031" for f in hits)):
             continue
         if py:
@@ -186,6 +188,9 @@ def fix(path, apply=False, *, unsafe=False, select=None, diff_out=None):
             raise
     skipped = [f for f in findings if (f["file"], f["line"], f["id"]) not in covered]
     for f in skipped:
+        if f["id"] in ("BTV11-032", "BTV11-033", "BTV11-036") or (
+                f["id"] == "BTV11-014" and f["symbol"] in r.WRITES):
+            output.append(f"# Manual only {f['file']}:{f['line']} {f['replacement']}\n")
         if f["id"] in ("BTV11-011", "BTV11-017", "BTV11-018", "BTV11-027", "BTV11-028", "BTV11-029", "BTV11-030", "BTV11-031"):
             output.append(f"# Review {f['file']}:{f['line']} {f['replacement']}\n")
     if report["issues"]:

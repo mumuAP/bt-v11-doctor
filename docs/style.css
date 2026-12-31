@@ -66,3 +66,8 @@ pre{overflow:auto;background:#0b0e0e;padding:15px;border-radius:8px;color:#cbebb
 #pick::file-selector-button {background:#253129;color:#c0fc73;border:0;padding:6px;border-radius:6px;cursor:pointer}
 #engine {color:#bef779;font:12px monospace}
 #results button:disabled {overflow-wrap:anywhere;white-space:normal;max-width:55%}
+
+#drop label {cursor:pointer}
+#pick {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.pick-label {display:inline-block;background:#253129;color:#c0fc73;padding:6px 10px;border-radius:6px;margin-left:8px}
+#drop label:focus-within .pick-label {outline:2px solid #c0fc73}

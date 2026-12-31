@@ -73,3 +73,10 @@ class Rewrite(unittest.TestCase):
         self.p.write_text(source)
         actions.fix(self.root, True, unsafe=True)
         self.assertEqual(self.p.read_text(), source)
+
+    def test_legacy_wallet_cli(self):
+        source = "from bittensor_wallet import Wallet as W\nW.add_args(parser)\n"
+        self.p.write_text(source)
+        self.assertIn("BTV11-010", {f["id"] for f in actions.scan(self.p)["findings"]})
+        actions.fix(self.root, True, unsafe=True)
+        self.assertEqual(self.p.read_text(), source)

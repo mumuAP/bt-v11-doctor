@@ -92,6 +92,8 @@ def python_hits(source, emit, filename=""):
         name = parts[-1]
         if parts[0] in ("bittensor_wallet", "bittensor_cli"):
             emit(17, parts[0].replace("_", "-"), line)
+            if parts[0] == "bittensor_wallet" and name == "add_args":
+                emit(10, "add_args", line)
         elif parts[0] == "bittensor":
             if parts[1:2] == ["core"] and name not in r.SYMBOLS and "weight_utils" not in parts:
                 emit(34, "bittensor.core", line)

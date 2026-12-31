@@ -73,6 +73,10 @@ def python_plan(text, hits, unsafe, selected):
         if getattr(n, "lineno", None) in blocked or getattr(n, "end_lineno", None) != getattr(n, "lineno", None):
             continue
         if isinstance(n, ast.ImportFrom) and n.module == "bittensor_wallet" and not n.level:
+            aliases = {a.asname or a.name for a in n.names}
+            if any(isinstance(use, ast.Attribute) and use.attr == "add_args" and
+                   dotted(use.value) in aliases for use in nodes):
+                continue
             if all(a.name == "Wallet" for a in n.names) and (n.lineno, "bittensor-wallet") in valid:
                 raw = lines[n.lineno-1]
                 start = raw.find(b"bittensor_wallet", n.col_offset, n.end_col_offset)

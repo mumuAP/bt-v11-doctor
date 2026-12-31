@@ -2,7 +2,7 @@
 
 **Find v10 code that will break on v11, check the proposed replacements, and give your coding agent a reviewable worklist.**
 
-[Watch the final demo](https://mumuap.github.io/bt-v11-doctor/demo-v2.mp4) · [Real subnet benchmark](BENCHMARK.md) · [GitHub Action usage](#ci-and-code-scanning) · [Action definition](action.yml)
+[Watch the demo](https://mumuap.github.io/bt-v11-doctor/demo-v2.mp4) · [Real subnet benchmark](BENCHMARK.md) · [GitHub Action usage](#ci-and-code-scanning) · [Action definition](action.yml)
 
 [Try the browser demo](https://mumuap.github.io/bt-v11-doctor/) · [Official migration guide](https://www.bittensor.com/docs/migration) · [MIT license](LICENSE)
 
@@ -12,24 +12,28 @@ A subnet maintainer can change a version pin in seconds. The harder part is find
 
 Migration Doctor checks those assumptions before anyone runs the project. Its CLI and read-only MCP server use the **Python 3.10+ standard library**. Native Windows works for both. The v11 SDK itself targets Python 3.10–3.14 and requires WSL on Windows. No wallet, Docker daemon or SDK installation is needed for the checks.
 
-## Version 0.4.0 (development branch)
+## Version 0.4.0
 
-[Five·minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md)
+[Five-minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md)
 
-The public site follows main. The linked demo·v2.mp4 was recorded before 0.4.0. Serve this checkout locally to see the worker and file picker.
+The public site is built from main and includes the 0.4.0 browser scanner with the Pyodide worker and file picker. The linked demo-v2.mp4 was recorded before 0.4.0.
 
 ### Installation and CLI
 
-Install the review branch locally with Python 3.10 or newer.
+Install the v0.4.0 release with Python 3.10 or newer.
 
 ```sh
-git clone --branch feat/v0.4.0-verified-migration --depth 1 https://github.com/mumuAP/bt-v11-doctor.git
+python -m pip install https://github.com/mumuAP/bt-v11-doctor/releases/download/v0.4.0/bt_v11_doctor-0.4.0-py3-none-any.whl
+```
+
+Or install straight from the release tag: `python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.4.0`. To work from a checkout of main:
+
+```sh
+git clone https://github.com/mumuAP/bt-v11-doctor.git
 cd bt-v11-doctor
 python -m pip install -e .
 python demo.py
 ```
-
-**After merge and publication only** the intended release command is `python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.4.0`. The tag has not been published. The remote Action and hook examples below still use the previous public release.
 
 From a checkout on native Windows PowerShell, use the Python launcher.
 
@@ -66,7 +70,7 @@ An error can fail CI even if the readiness label is NEEDS-MIGRATION. SARIF 2.1.0
 Use [the composite action](action.yml) after checkout and setup-python. The [full workflow example](docs/sarif-workflow.yml) uploads SARIF even when findings fail the gate. Enable code scanning and grant `security-events: write` to upload. Fork PRs may have read-only permissions. Pin the action to a reviewed commit for production.
 
 ```yaml
-- uses: mumuAP/bt-v11-doctor@v0.3.0
+- uses: mumuAP/bt-v11-doctor@v0.4.0
   with:
     path: .
     fail-on: blocker
@@ -79,14 +83,14 @@ For local pre-commit runs, add this repository entry to your hook configuration.
 ```yaml
 repos:
   - repo: https://github.com/mumuAP/bt-v11-doctor
-    rev: v0.3.0  # Replace with a reviewed commit for reproducibility.
+    rev: v0.4.0  # Replace with a reviewed commit for reproducibility.
     hooks:
       - id: bt-v11-doctor
 ```
 
 ### Real subnet benchmark
 
-Version 0.4.0 found 3,357 issues in 922 files across ten MIT repositories. Applying the default edits left 2,719. The additional opt-in pass left 1,534. Zero files were reported incomplete. These are static findings including examples, tests and documentation.
+Version 0.4.0 found 3,357 issues in 922 files across ten MIT repositories. Applying the default edits left 2,719. The additional opt-in pass left 1,534. Zero files were reported incomplete. These are static findings including examples, tests and documentation. Most of the reduction is logging: of the 1,823 findings removed across both passes, 1,784 (about 98%) are SDK logging findings, while non-logging findings fell only from 867 to 828. The remaining findings, including most non-logging ones, still need manual review.
 
 | Category | Initial | After safe | After safe + unsafe |
 | --- | ---: | ---: | ---: |
@@ -115,7 +119,7 @@ Start here for source-level SDK evidence, reviewable patches and migration tasks
 Run these commands in the same environment you want to inspect.
 
 ```sh
-git clone --branch feat/v0.4.0-verified-migration --depth 1 https://github.com/mumuAP/bt-v11-doctor.git
+git clone https://github.com/mumuAP/bt-v11-doctor.git
 cd bt-v11-doctor
 python demo.py
 ```

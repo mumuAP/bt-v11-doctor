@@ -1,6 +1,6 @@
 # Review Migration Doctor in five minutes
 
-Use a local **v0.4.0 checkout of main** (or the v0.4.0 release) with Python 3.10+ and an activated virtual environment. The public playground is built from main and serves 0.4.0. No wallet, SDK, node or test funds are required.
+Use a local **v0.5.0 checkout of main** (or the v0.5.0 release) with Python 3.10+ and an activated virtual environment. The public playground is built from main and serves 0.5.0. No wallet, SDK, node or test funds are required.
 
 The video demo-v3.mp4 shows v0.4.0; demo-v2.mp4 predates it.
 
@@ -14,7 +14,7 @@ bt-v11-doctor --version
 python demo.py
 ```
 
-Expect 0.4.0 and a change from BLOCKED (31 findings) to READY (0). If the entry point is outside PATH, replace `bt-v11-doctor` with `python -m bt_v11_doctor`.
+Expect 0.5.0 and a change from BLOCKED (31 findings) to READY (0). If the entry point is outside PATH, replace `bt-v11-doctor` with `python -m bt_v11_doctor`.
 
 ## Minute 2 • Inspect a proposed migration
 
@@ -50,7 +50,7 @@ Expect 18/18. The local checks cover the official Ed25519 signature, the sr25519
 
 Merge the [Codex template](examples/mcp-config/codex.toml) into your MCP settings. Point `command` at the installed executable and `--root` at the absolute path to this checkout. Reload your host and ask it to run `scan_repo` on `examples/legacy-v10-subnet`, then `lookup_v11_replacement` for `X-Bittensor-Crypto`. Expect a trusted server configuration recommendation. This read-only server cannot apply the task. Try check_snippet, preview_fix, explain_rule and migration_plan as described in [the API guide](docs/API.md).
 
-For CI, place the v0.4.0 branch checkout in the runner workspace under `tools/doctor` and your project under `subnet`. After checkout and setup-python use this local [composite Action](action.yml) step.
+For CI, place the v0.5.0 branch checkout in the runner workspace under `tools/doctor` and your project under `subnet`. After checkout and setup-python use this local [composite Action](action.yml) step.
 
 ```yaml
 - uses: ./tools/doctor

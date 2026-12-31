@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0] — 2026-12-31
+
+### Added
+
+- Legacy spellings found in five public subnet migration pull requests to SDK 11 and confirmed against bittensor 11.3.18: `bt.metagraph(...)`, lowercase `bt.axon` and `bt.dendrite`, `neuron.axon_info`, `mg.dividends`, `mg.pool`, `mg.has_hotkey`, `mg.block.item()`, `sub.substrate`, `subtensor.commit`, the `log_verbose` constructor argument and `bittensor.utils` / `bittensor.extras` imports. They reuse existing rule IDs, so there are still 36 rules.
+- [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md) with before and after results for those pull requests.
+- `uvx` usage from the release tag, and a Track 2 judging criteria table in the README.
+- Four regression tests for the new spellings and for v11 spellings that must stay quiet.
+
+### Changed
+
+- Ten-repository benchmark rerun: 3,422 findings, 2,784 after default edits, 1,599 after the opt-in pass (0.4.0: 3,357, 2,719, 1,534).
+- The comparison now includes the Subnet Launch Readiness Auditor and its compatibility-adapter approach.
+
 ## [0.4.0] — 2026-12-31
 
 ### Added

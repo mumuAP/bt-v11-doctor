@@ -12,21 +12,21 @@ A subnet maintainer can change a version pin in seconds. The harder part is find
 
 Migration Doctor checks those assumptions before anyone runs the project. Its CLI and read-only MCP server use the **Python 3.10+ standard library**. Native Windows works for both. The v11 SDK itself targets Python 3.10–3.14 and requires WSL on Windows. No wallet, Docker daemon or SDK installation is needed for the checks.
 
-## Version 0.4.0
+## Version 0.5.0
 
-[Five-minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md)
+[Five-minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md) · [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)
 
-The public site is built from main and includes the 0.4.0 browser scanner with the Pyodide worker and file picker. The linked demo-v3.mp4 shows the 0.4.0 release; the earlier demo.mp4 and demo-v2.mp4 are kept in docs/.
+Version 0.5.0 adds legacy spellings found in five public subnet migrations to SDK 11, checks them against bittensor 11.3.18 and documents the result in [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md). The public site is built from main and includes the browser scanner with the Pyodide worker and file picker. The linked demo-v3.mp4 shows the 0.4.0 release, which has the same commands and output formats; the earlier demo.mp4 and demo-v2.mp4 are kept in docs/.
 
 ### Installation and CLI
 
-Install the v0.4.0 release with Python 3.10 or newer.
+Install the v0.5.0 release with Python 3.10 or newer.
 
 ```sh
-python -m pip install https://github.com/mumuAP/bt-v11-doctor/releases/download/v0.4.0/bt_v11_doctor-0.4.0-py3-none-any.whl
+python -m pip install https://github.com/mumuAP/bt-v11-doctor/releases/download/v0.5.0/bt_v11_doctor-0.5.0-py3-none-any.whl
 ```
 
-Or install straight from the release tag: `python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.4.0`. To work from a checkout of main:
+Or install straight from the release tag: `python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.5.0`. With [uv](https://docs.astral.sh/uv/) you can run it without installing: `uvx --from git+https://github.com/mumuAP/bt-v11-doctor@v0.5.0 bt-v11-doctor scan .` (checked with uv 0.13.8 on Linux). The package is not on PyPI. To work from a checkout of main:
 
 ```sh
 git clone https://github.com/mumuAP/bt-v11-doctor.git
@@ -70,7 +70,7 @@ An error can fail CI even if the readiness label is NEEDS-MIGRATION. SARIF 2.1.0
 Use [the composite action](action.yml) after checkout and setup-python. The [full workflow example](docs/sarif-workflow.yml) uploads SARIF even when findings fail the gate. Enable code scanning and grant `security-events: write` to upload. Fork PRs may have read-only permissions. Pin the action to a reviewed commit for production.
 
 ```yaml
-- uses: mumuAP/bt-v11-doctor@v0.4.0
+- uses: mumuAP/bt-v11-doctor@v0.5.0
   with:
     path: .
     fail-on: blocker
@@ -83,20 +83,20 @@ For local pre-commit runs, add this repository entry to your hook configuration.
 ```yaml
 repos:
   - repo: https://github.com/mumuAP/bt-v11-doctor
-    rev: v0.4.0  # Replace with a reviewed commit for reproducibility.
+    rev: v0.5.0  # Replace with a reviewed commit for reproducibility.
     hooks:
       - id: bt-v11-doctor
 ```
 
 ### Real subnet benchmark
 
-Version 0.4.0 found 3,357 issues in 922 files across ten MIT repositories. Applying the default edits left 2,719. The additional opt-in pass left 1,534. Zero files were reported incomplete. These are static findings including examples, tests and documentation. Most of the reduction is logging: of the 1,823 findings removed across both passes, 1,784 (about 98%) are SDK logging findings, while non-logging findings fell only from 867 to 828. The remaining findings, including most non-logging ones, still need manual review.
+Version 0.5.0 found 3,422 issues in 922 files across ten MIT repositories. Applying the default edits left 2,784. The additional opt-in pass left 1,599. Zero files were reported incomplete. These are static findings including examples, tests and documentation. Most of the reduction is logging: of the 1,823 findings removed across both passes, 1,784 (about 98%) are SDK logging findings, while non-logging findings fell only from 932 to 893. The remaining findings, including most non-logging ones, still need manual review. Version 0.4.0 found 3,357 issues on the same pins and left 1,534 after both passes; 0.5.0 reports 65 more legacy spellings that public SDK 11 migrations changed (see [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)).
 
 | Category | Initial | After safe | After safe + unsafe |
 | --- | ---: | ---: | ---: |
 | SDK logging | 2490 | 1854 | 706 |
-| Other | 867 | 865 | 828 |
-| Total | 3357 | 2719 | 1534 |
+| Other | 932 | 930 | 893 |
+| Total | 3422 | 2784 | 1599 |
 
 The v0.3.0 scan of the same pins found 3,283 issues and left 2,648 after its default pass. Expanded detection changes the denominator. Use the before and after columns within each run to measure the effect of edits.
 
@@ -109,6 +109,19 @@ Run `bt-v11-doctor vectors` offline. It checks the [official signed-request fixt
 When retiring Axon or Dendrite, inspect the FastAPI and httpx templates in `fix --dry-run` and `tasks`. They sign the final request bytes, preserve the encoded target and separate authentication from caller authorization. Supply a trusted receiver, sender schemes and permission policy in each worker. Missing verifier configuration can reject valid requests. A client-provided crypto header cannot establish trust. Authentication edits always require review. FastAPI, httpx and Bittensor belong to the example application only.
 
 For a browser preview from this checkout, follow the [five-minute guide](OUTSIDE_TESTER_GUIDE.md). The unsafe preset includes a complete illustrative diff. Custom input produces a masked review diff. Copying the MCP task exports structured guidance without sending source to an agent.
+
+## Track 2 judging criteria
+
+How the project maps to the official [Track 2 criteria](https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon):
+
+| Criterion | Weight | Where to check |
+| --- | ---: | --- |
+| Problem relevance and significance | 10% | Moving v9/v10 subnet code to SDK 11 is a current ecosystem task. [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md) uses five public migration pull requests as evidence. |
+| Practical utility and impact | 25% | Finds legacy usage, previews tiered edits, writes migration tasks and a scaffold. On five real migrations, 0.5.0 flags 323 of the lines those migrations changed, up from 254 in 0.4.0. |
+| Technical execution and reliability | 25% | 208 unit tests, CI on Linux and Windows, rollback on write failure, read-only MCP tools, pinned SDK 11.3.18 index. |
+| Originality and differentiation | 10% | Migration to the native v11 API with reviewable edits, rather than a compatibility shim. [Comparison with related tools](docs/COMPARISON.md), including btbump and the Subnet Launch Readiness Auditor. |
+| Developer experience and ease of adoption | 15% | pip from the release wheel, `uvx` from the release tag, browser playground, five-minute review guide, GitHub Action and pre-commit hook. |
+| Interoperability and extensibility | 15% | SARIF and GitHub annotations, Python API, plugin hook, 8 read-only MCP tools, stable JSON fields. |
 
 ## Which tool for which job
 

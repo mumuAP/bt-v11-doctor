@@ -16,7 +16,14 @@ MG = {"S": "[n.total_stake for n in mg]", "I": "[n.incentive for n in mg]",
       "axons": "[n.axon for n in mg]", "W": "sub.weights.weights(netuid=...)",
       "B": "sub.weights.bonds(netuid=...)", "sync": "sub.subnets.metagraph(netuid, block=...)",
       "save": "Persist mg.raw explicitly.", "load": "Read your own persisted mg.raw snapshot.",
-      "Metagraph": "sub.subnets.metagraph(netuid)"}
+      "Metagraph": "sub.subnets.metagraph(netuid)",
+      # Legacy spellings seen in public subnet migrations to SDK 11 (added in 0.5.0).
+      "bt.metagraph": "sub.subnets.metagraph(netuid=...)",
+      "axon_info": "n.axon (an 'ip:port' string or None); n.hotkey holds the hotkey",
+      "dividends": "[n.dividends for n in mg]",
+      "pool": "mg.price and mg.moving_price (tau per alpha)",
+      "has_hotkey": "mg.by_hotkey(hotkey_ss58) is not None",
+      "block.item": "int(mg.block)"}
 
 # Catalog read name, spelling in the migration guide.
 READS = {
@@ -98,10 +105,13 @@ REMOVED = {"set_commitment": 32, "compose_call": 33, "sign_and_send_extrinsic": 
            **dict.fromkeys(("add_liquidity", "remove_liquidity", "modify_liquidity",
                             "get_root_claim_type", "set_root_claim_type"), 36)}
 ADVICE.update({
-    32: {"set_commitment": "Review bt.calls.Commitments.set_commitment and client.submit_call manually."},
+    32: {"set_commitment": "Review bt.calls.Commitments.set_commitment and client.submit_call manually.",
+        "commit": "Review the v11 commitment intent and client.plan/execute manually."},
     33: dict.fromkeys(("compose_call", "sign_and_send_extrinsic"),
                       "Review the typed pallet call and signer policy before using client.submit_call."),
-    34: {"bittensor.core": "Import public v11 SDK types directly. Review retired extrinsics manually."},
+    34: {"bittensor.core": "Import public v11 SDK types directly. Review retired extrinsics manually.",
+        "bittensor.utils": "bittensor.utils was removed. Import public v11 SDK types directly and review helpers manually.",
+        "bittensor.extras": "bittensor.extras was removed. Import public v11 SDK types directly and review helpers manually."},
     35: {k: f"[n.{v} for n in mg]" for k, v in GRAPH_FIELDS.items()},
     36: {k: "Remove this legacy operation and review current runtime semantics." for k,v in REMOVED.items() if v == 36},
 })
@@ -169,6 +179,8 @@ def advice(number, symbol, index):
     if number == 16:
         reason = "Legacy environment variable"
         replacement = ENV[env_key(symbol)]
+    if number == 14 and symbol == "substrate":
+        replacement = "sub.query(bt.storage.Pallet.Item, [params]) or the matching typed read"
     if number == 14 and symbol == "get_total_subnets":
         replacement = "len(sub.subnets.all())"
     if number == 14 and symbol == "get_all_subnets_netuid":

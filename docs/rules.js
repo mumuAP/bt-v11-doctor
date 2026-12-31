@@ -495,6 +495,90 @@ const hints = {
       }
     }
   ],
+  "mg.bt.metagraph": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "sub.subnets.metagraph(netuid=...)",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.axon_info": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "n.axon (an 'ip:port' string or None); n.hotkey holds the hotkey",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.dividends": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.dividends for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.dividends",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.pool": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "mg.price and mg.moving_price (tau per alpha)",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.has_hotkey": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "mg.by_hotkey(hotkey_ss58) is not None",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.block.item": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "int(mg.block)",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
   "sub.get_balance": [
     "BTV11-014",
     "Flat client API removed",
@@ -3847,6 +3931,24 @@ const hints = {
       }
     }
   ],
+  "commit": [
+    "BTV11-032",
+    "Commitment write moved",
+    "Review the v11 commitment intent and client.plan/execute manually.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.Client.submit_call",
+        "status": "verified",
+        "parameters": {
+          "call": true,
+          "kwargs": false,
+          "wallet": true
+        }
+      }
+    }
+  ],
   "set_commitment": [
     "BTV11-032",
     "Commitment write moved",
@@ -3905,6 +4007,34 @@ const hints = {
     "BTV11-034",
     "Legacy internal import",
     "Import public v11 SDK types directly. Review retired extrinsics manually.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "bittensor.extras": [
+    "BTV11-034",
+    "Legacy internal import",
+    "bittensor.extras was removed. Import public v11 SDK types directly and review helpers manually.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "bittensor.utils": [
+    "BTV11-034",
+    "Legacy internal import",
+    "bittensor.utils was removed. Import public v11 SDK types directly and review helpers manually.",
     {
       "status": "guide-only",
       "sdk": {

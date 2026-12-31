@@ -72,6 +72,10 @@ def dotted(node):
     return ""
 
 
+LOWER_NETWORK = {"axon": 1, "dendrite": 2, "synapse": 3, "streaming_synapse": 4}
+LEGACY_GRAPH = {"pool", "dividends", "has_hotkey"}
+
+
 def python_hits(source, emit, filename=""):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -82,6 +86,7 @@ def python_hits(source, emit, filename=""):
     nodes = list(ast.walk(tree))
 
     called = {id(n.func) for n in nodes if isinstance(n, ast.Call)}
+    parents = {c: p for p in nodes for c in ast.iter_child_nodes(p)}
 
     def resolve(node):
         first, dot, rest = dotted(node).partition(".")
@@ -103,12 +108,20 @@ def python_hits(source, emit, filename=""):
                 return
             elif name in r.SYMBOLS:
                 emit(r.SYMBOLS[name], name, line)
+            elif len(parts) == 2 and name in LOWER_NETWORK:
+                emit(LOWER_NETWORK[name], name, line)
+
 
     for n in nodes:
         if isinstance(n, (ast.ImportFrom, ast.Import)):
             for item in n.names:
                 name = ((n.module or "") + "." + item.name if isinstance(n, ast.ImportFrom)
                         else item.name)
+                legacy_module = n.module if isinstance(n, ast.ImportFrom) else item.name
+                if (legacy_module or "").split(".")[:1] == ["bittensor"] and \
+                        (legacy_module or "").split(".")[1:2] and legacy_module.split(".")[1] in ("utils", "extras") and \
+                        "weight_utils" not in legacy_module.split("."):
+                    emit(34, "bittensor." + legacy_module.split(".")[1], item.lineno if hasattr(item, "lineno") else n.lineno)
                 local = item.asname or item.name.split(".")[0]
                 aliases[local] = name if item.asname or isinstance(n, ast.ImportFrom) else local
                 sdk(name, item.lineno)
@@ -163,6 +176,10 @@ def python_hits(source, emit, filename=""):
                 sdk(path, line)
             base = dotted(n.value)
             last = base.split(".")[-1]
+            parent = parents.get(n)
+            if (n.attr in ("utils", "extras") and base in aliases and aliases[base] == "bittensor"
+                    and not (isinstance(parent, ast.Attribute) and parent.value is n and parent.attr == "weight_utils")):
+                emit(34, "bittensor." + n.attr, line)
             if n.attr in ("extrinsic_fee", "extrinsic_receipt") and (base in results or transaction(n.value)):
                 emit(22, n.attr, line)
             if n.attr == "tao" and (base in alphas or "alpha" in last.lower() or last == "get_stake"):
@@ -176,12 +193,25 @@ def python_hits(source, emit, filename=""):
                         emit(14, n.attr, line)
             if (base in graphs or last in ("metagraph", "Metagraph")) and n.attr in r.MG:
                 emit(12, n.attr, line)
+            if base in graphs and n.attr in LEGACY_GRAPH:
+                emit(12, n.attr, line)
+            if n.attr == "axon_info" and uses_sdk:
+                emit(12, "axon_info", line)
+            if (n.attr == "item" and isinstance(n.value, ast.Attribute) and n.value.attr == "block"
+                    and dotted(n.value.value) in graphs):
+                emit(12, "block.item", line)
+            if n.attr == "substrate" and (base in clients or last in ("subtensor", "Subtensor", "AsyncSubtensor")):
+                emit(14, "substrate", line)
+            if n.attr == "commit" and id(n) in called and (base in clients or last in ("subtensor", "Subtensor")):
+                emit(32, "commit", line)
             if base in graphs and n.attr in r.GRAPH_FIELDS:
                 emit(35, n.attr, line)
         elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
             if n.id not in aliases and n.id in ("AsyncSubtensor", "MockSubtensor", "ExtrinsicResponse", "BalanceTypeError", "BalanceUnitMismatchError"):
                 emit(r.SYMBOLS[n.id], n.id, n.lineno)
         elif isinstance(n, ast.Call):
+            if resolve(n.func) == "bittensor.metagraph":
+                emit(12, "bt.metagraph", n.lineno)
             if transaction(n):
                 for kw in n.keywords:
                     if kw.arg in ("raise_error", "mev_protection"):
@@ -195,6 +225,8 @@ def python_hits(source, emit, filename=""):
                         emit(8, "mock=True", kw.lineno)
                     if kw.arg == "config":
                         emit(10, "Config", kw.lineno)
+                    if kw.arg == "log_verbose":
+                        emit(10, "log_verbose", kw.lineno)
         elif isinstance(n, ast.Constant) and isinstance(n.value, str):
             for i, line in enumerate(n.value.splitlines()):
                 for name in ENV.findall(line):

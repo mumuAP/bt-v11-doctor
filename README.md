@@ -112,7 +112,7 @@ For a browser preview from this checkout, follow the [five-minute guide](OUTSIDE
 
 ## Which tool for which job
 
-Start here for source-level SDK evidence, reviewable patches and migration tasks. For a second preflight consider bt-ready or Subnet Doctor. Tauway helps start a new service, BTAUTH Lab exercises HTTP implementations, simnet tests chain interactions in simulation and TaoTrace investigates observed failures. See [the dated comparison and pinned sources](docs/COMPARISON.md).
+Start here for source-level SDK evidence, reviewable patches and migration tasks. For a second preflight consider bt-ready or Subnet Doctor. Tauway helps start a new service, BTAUTH Lab exercises HTTP implementations, simnet tests chain interactions in simulation and TaoTrace investigates observed failures. btbump checks later upgrades between bittensor releases, mainly within SDK 11. See [the dated comparison and pinned sources](docs/COMPARISON.md), including [how to use Migration Doctor and btbump together](docs/COMPARISON.md#migration-doctor-and-btbump).
 
 ## Quick start
 

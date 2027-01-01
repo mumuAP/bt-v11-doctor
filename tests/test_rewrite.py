@@ -15,7 +15,7 @@ class Rewrite(unittest.TestCase):
 
     def test_pairs(self):
         for old, new in [
-            ("x = mg.S", "x = [__bt_neuron.total_stake for __bt_neuron in mg]"),
+            ("x = mg.S", "x = [__bt_neuron.total_stake.amount for __bt_neuron in mg]"),
             ("sub.get_balance(a)", "sub.balances.get(a)"),
             ("from bittensor_wallet import Wallet", "from bittensor.wallet import Wallet"),
             ("x = result.extrinsic_fee", "x = result.fee"),

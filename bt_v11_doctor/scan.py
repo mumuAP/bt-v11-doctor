@@ -74,6 +74,9 @@ def dotted(node):
 
 LOWER_NETWORK = {"axon": 1, "dendrite": 2, "synapse": 3, "streaming_synapse": 4}
 LEGACY_GRAPH = {"pool", "dividends", "has_hotkey"}
+NEW_GRAPH = {"n", "incentive", "consensus", "emission", "total_stake", "stake", "alpha_stake",
+             "tao_stake", "validator_trust", "trust", "ranks", "active", "block_at_registration",
+             "identities", "hparams"}
 
 
 def python_hits(source, emit, filename=""):
@@ -192,7 +195,10 @@ def python_hits(source, emit, filename=""):
                     if n.attr not in ("weights", "neurons") or id(n) in called:
                         emit(14, n.attr, line)
             if (base in graphs or last in ("metagraph", "Metagraph")) and n.attr in r.MG:
-                emit(12, n.attr, line)
+                # Names added in 0.6.0 are common on other objects, so they need a metagraph-like receiver.
+                if n.attr not in NEW_GRAPH or last in ("mg", "metagraph", "Metagraph") \
+                        or re.fullmatch(r"mg\d+", last) or last.endswith("_metagraph") or last.startswith("metagraph_"):
+                    emit(12, n.attr, line)
             if base in graphs and n.attr in LEGACY_GRAPH:
                 emit(12, n.attr, line)
             if n.attr == "axon_info" and uses_sdk:
@@ -202,6 +208,9 @@ def python_hits(source, emit, filename=""):
                 emit(12, "block.item", line)
             if n.attr == "substrate" and (base in clients or last in ("subtensor", "Subtensor", "AsyncSubtensor")):
                 emit(14, "substrate", line)
+            if n.attr == "chain_endpoint" and (base in clients or last in ("Subtensor", "AsyncSubtensor")
+                                               or last == "subtensor" and "config" not in base.split(".")):
+                emit(14, "chain_endpoint", line)
             if n.attr == "commit" and id(n) in called and (base in clients or last in ("subtensor", "Subtensor")):
                 emit(32, "commit", line)
             if base in graphs and n.attr in r.GRAPH_FIELDS:

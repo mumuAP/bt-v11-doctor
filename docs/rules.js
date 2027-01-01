@@ -231,6 +231,36 @@ const hints = {
       }
     }
   ],
+  "bt.AxonInfo": [
+    "BTV11-012",
+    "AxonInfo removed",
+    "Use neuron.axon ('ip:port' or None) or keep your own endpoint record.",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "bt.TerminalInfo": [
+    "BTV11-003",
+    "TerminalInfo removed with Synapse",
+    "Define your own request metadata in the HTTP schema.",
+    {
+      "expected": "bt.ServeAxon",
+      "status": "unknown",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bt.ServeAxon",
+        "status": "unknown",
+        "parameters": null
+      },
+      "catalog_status": "verified"
+    }
+  ],
   "bt.ExtrinsicResponse": [
     "BTV11-013",
     "Transaction result changed",
@@ -314,13 +344,13 @@ const hints = {
   "mg.S": [
     "BTV11-012",
     "Metagraph is a snapshot",
-    "[n.total_stake for n in mg]",
+    "[n.total_stake.amount for n in mg]",
     {
       "status": "guide-only",
       "sdk": {
         "version": "11.3.18",
-        "path": "bittensor.metagraph.MetagraphNeuron.total_stake",
-        "status": "verified",
+        "path": "bittensor.metagraph.MetagraphNeuron.total_stake.amount",
+        "status": "unknown",
         "parameters": null
       }
     }
@@ -569,6 +599,230 @@ const hints = {
     "BTV11-012",
     "Metagraph is a snapshot",
     "int(mg.block)",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.n": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "mg.num_uids (or len(mg))",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.incentive": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.incentive for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.incentive",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.consensus": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.consensus for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.consensus",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.emission": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.emission.amount for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.emission.amount",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.total_stake": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.total_stake.amount for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.total_stake.amount",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.stake": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.total_stake.amount for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.total_stake.amount",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.alpha_stake": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.alpha_stake.amount for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.alpha_stake.amount",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.tao_stake": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.tao_stake.amount for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.tao_stake.amount",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.validator_trust": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.trust for n in mg] (check the field you need)",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.trust",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.trust": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.trust for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.trust",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.ranks": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.rank for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.rank",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.active": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.active for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.active",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.block_at_registration": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.block_at_registration for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.block_at_registration",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.identities": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "[n.identity for n in mg]",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "bittensor.metagraph.MetagraphNeuron.identity",
+        "status": "verified",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.hparams": [
+    "BTV11-012",
+    "Metagraph is a snapshot",
+    "mg.raw or the sub.subnets hyperparameter reads",
+    {
+      "status": "guide-only",
+      "sdk": {
+        "version": "11.3.18",
+        "path": "",
+        "status": "unknown",
+        "parameters": null
+      }
+    }
+  ],
+  "mg.AxonInfo": [
+    "BTV11-012",
+    "AxonInfo removed",
+    "Use neuron.axon ('ip:port' or None) or keep your own endpoint record.",
     {
       "status": "guide-only",
       "sdk": {

@@ -5,6 +5,8 @@ import tokenize
 import warnings
 
 METHODS = {"debug", "info", "warning", "error", "critical", "exception"}
+# bt.logging levels without a standard logging equivalent, mapped for review (--unsafe).
+RENAMED = {"success": b"info", "trace": b"debug"}
 
 
 def logging_plan(source, mixed=False):
@@ -44,24 +46,50 @@ def plan(source, tree, mixed=False):
                 and n.value.id in sdk and n.attr == "logging"):
             continue
         call = parents.get(parent)
-        if not (isinstance(n.ctx, ast.Load) and isinstance(parent, ast.Attribute)
-                and parent.attr in METHODS and isinstance(call, ast.Call) and call.func is parent
-                and len(call.args) == 1 and not isinstance(call.args[0], ast.Starred)
-                and not call.keywords and n.lineno == n.end_lineno
-                and n.lineno > imports[n.value.id][1]
-                and n.lineno > imports.get("logging", ("", 0))[1]):
-            if isinstance(n.ctx, ast.Load) and isinstance(parent, ast.Attribute) and (
-                    mixed or parent.attr in {"add_args", "set_debug", "set_trace"}):
+        plain = (isinstance(n.ctx, ast.Load) and isinstance(parent, ast.Attribute)
+                 and isinstance(call, ast.Call) and call.func is parent
+                 and not any(isinstance(a, ast.Starred) for a in call.args)
+                 and not call.keywords and n.lineno == n.end_lineno
+                 and n.lineno > imports[n.value.id][1]
+                 and n.lineno > imports.get("logging", ("", 0))[1])
+        name = n.value.id + ".logging"
+        if plain and parent.attr in METHODS and len(call.args) == 1:
+            # The call may continue on later lines; only bt.logging itself is replaced.
+            spans.append((n.lineno - 1, n.col_offset, n.end_col_offset, name, b"logging"))
+            continue
+        level = None
+        if isinstance(parent, ast.Attribute):
+            if parent.attr in RENAMED:
+                level = RENAMED[parent.attr]
+            elif mixed and parent.attr in METHODS and len(call.args) == 2:
+                level = parent.attr.encode("ascii")
+        if mixed and plain and level and len(call.args) in (1, 2) and call.end_lineno == call.lineno:
+            start, end = n.col_offset, parent.end_col_offset
+            if len(call.args) == 1:
+                spans.append((n.lineno - 1, start, end, name, b"logging." + level))
                 continue
-            return None
-        spans.append((n.lineno - 1, n.col_offset, n.end_col_offset, n.value.id + ".logging"))
+            # bt.logging.info(message, prefix) printed the prefix before the message.
+            prefix, message = call.args[1], call.args[0]
+            if (prefix.lineno == call.lineno == prefix.end_lineno == message.end_lineno
+                    and not any(isinstance(x, ast.Starred) for x in (prefix, message))):
+                raw = source.encode("utf-8").splitlines(keepends=True)[n.lineno - 1]
+                p_src = raw[prefix.col_offset:prefix.end_col_offset]
+                m_src = raw[message.col_offset:message.end_col_offset]
+                if b"\n" not in p_src + m_src and b"\r" not in p_src + m_src:
+                    new = b"logging." + level + b'("%s - %s", ' + p_src + b", " + m_src + b")"
+                    spans.append((n.lineno - 1, start, call.end_col_offset, name, new))
+                    continue
+        if isinstance(n.ctx, ast.Load) and isinstance(parent, ast.Attribute) and (
+                mixed or parent.attr in {"add_args", "set_debug", "set_trace"}):
+            continue
+        return None
     if not spans:
         return None
     lines = source.encode("utf-8").splitlines(keepends=True)
-    for i, start, end, name in sorted(spans, reverse=True):
-        if lines[i][start:end] != name.encode("ascii"):
+    for i, start, end, name, replacement in sorted(spans, key=lambda s: (s[0], s[1]), reverse=True):
+        if not lines[i][start:start + len(name)].startswith(name.encode("ascii")):
             return None
-        lines[i] = lines[i][:start] + b"logging" + lines[i][end:]
+        lines[i] = lines[i][:start] + replacement + lines[i][end:]
     insertion = None
     if "logging" not in imports:
         pos = int(ast.get_docstring(tree) is not None)

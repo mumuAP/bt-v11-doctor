@@ -10,8 +10,8 @@ NETWORK = ["Axon", "Dendrite", "Synapse", "StreamingSynapse", "SubnetsAPI", "Ten
 SYMBOLS = {**{name: i for i, name in enumerate(NETWORK, 1)},
            "AsyncSubtensor": 7, "get_async_subtensor": 7, "MockSubtensor": 8,
            "weight_utils": 9, "Config": 10, "config": 10, "add_args": 10,
-           "logging": 11, "Metagraph": 12, "ExtrinsicResponse": 13, "Keypair": 15, "Keyfile": 15, "BalanceUnitMismatchError": 23, "BalanceTypeError": 23}
-MG = {"S": "[n.total_stake for n in mg]", "I": "[n.incentive for n in mg]",
+           "logging": 11, "Metagraph": 12, "AxonInfo": 12, "TerminalInfo": 3, "ExtrinsicResponse": 13, "Keypair": 15, "Keyfile": 15, "BalanceUnitMismatchError": 23, "BalanceTypeError": 23}
+MG = {"S": "[n.total_stake.amount for n in mg]", "I": "[n.incentive for n in mg]",
       "D": "[n.dividends for n in mg]", "C": "[n.consensus for n in mg]",
       "axons": "[n.axon for n in mg]", "W": "sub.weights.weights(netuid=...)",
       "B": "sub.weights.bonds(netuid=...)", "sync": "sub.subnets.metagraph(netuid, block=...)",
@@ -23,7 +23,24 @@ MG = {"S": "[n.total_stake for n in mg]", "I": "[n.incentive for n in mg]",
       "dividends": "[n.dividends for n in mg]",
       "pool": "mg.price and mg.moving_price (tau per alpha)",
       "has_hotkey": "mg.by_hotkey(hotkey_ss58) is not None",
-      "block.item": "int(mg.block)"}
+      "block.item": "int(mg.block)",
+      # Legacy metagraph arrays and names seen in further public SDK 11 migrations (added in 0.6.0).
+      "n": "mg.num_uids (or len(mg))",
+      "incentive": "[n.incentive for n in mg]",
+      "consensus": "[n.consensus for n in mg]",
+      "emission": "[n.emission.amount for n in mg]",
+      "total_stake": "[n.total_stake.amount for n in mg]",
+      "stake": "[n.total_stake.amount for n in mg]",
+      "alpha_stake": "[n.alpha_stake.amount for n in mg]",
+      "tao_stake": "[n.tao_stake.amount for n in mg]",
+      "validator_trust": "[n.trust for n in mg] (check the field you need)",
+      "trust": "[n.trust for n in mg]",
+      "ranks": "[n.rank for n in mg]",
+      "active": "[n.active for n in mg]",
+      "block_at_registration": "[n.block_at_registration for n in mg]",
+      "identities": "[n.identity for n in mg]",
+      "hparams": "mg.raw or the sub.subnets hyperparameter reads",
+      "AxonInfo": "Use neuron.axon ('ip:port' or None) or keep your own endpoint record."}
 
 # Catalog read name, spelling in the migration guide.
 READS = {
@@ -179,6 +196,14 @@ def advice(number, symbol, index):
     if number == 16:
         reason = "Legacy environment variable"
         replacement = ENV[env_key(symbol)]
+    if number == 14 and symbol == "chain_endpoint":
+        replacement = "sub.endpoint (v11 Subtensor has no chain_endpoint)"
+    if number == 12 and symbol == "AxonInfo":
+        reason = "AxonInfo removed"
+        replacement = "Use neuron.axon ('ip:port' or None) or keep your own endpoint record."
+    if number == 3 and symbol == "TerminalInfo":
+        reason = "TerminalInfo removed with Synapse"
+        replacement = "Define your own request metadata in the HTTP schema."
     if number == 14 and symbol == "substrate":
         replacement = "sub.query(bt.storage.Pallet.Item, [params]) or the matching typed read"
     if number == 14 and symbol == "get_total_subnets":

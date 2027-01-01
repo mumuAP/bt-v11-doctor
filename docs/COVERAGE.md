@@ -11,7 +11,7 @@ Review of the [official migration guide](https://www.bittensor.com/docs/migratio
 | Subnets and hyperparameters | 012, 014 | Derived values, tempo, schedules and emission semantics |
 | Neurons and registration | 014 | Certificates, complex delegation queries and membership tests |
 | Blocks and chain reads | 014, 036 | Generic storage, drand, crowdloan queries and basket operations |
-| Metagraph | 012, 035, including `bt.metagraph(...)`, `axon_info`, `mg.dividends`, `mg.pool`, `mg.has_hotkey` and `mg.block.item()` since 0.5.0 | Storage format, array consumers and optional graphs. The SDK declares per-neuron uid and preserves hotkeys and validators. |
+| Metagraph | 012, 035, including `bt.metagraph(...)`, `axon_info`, `mg.dividends`, `mg.pool`, `mg.has_hotkey` and `mg.block.item()` since 0.5.0; `mg.n`, the v10 per-neuron arrays (`incentive`, `consensus`, `emission`, `stake`, `total_stake` and others), `identities` and `hparams` since 0.6.0 | Storage format, array consumers and optional graphs. The SDK declares per-neuron uid and preserves hotkeys and validators. |
 | Transactions | 014, 032–034, 036 | Batches, signing policy, proxy context, collateral and arbitrary runtime calls |
 | Weights, children and take | 009, 014 | Normalization, commit policy, limits and unit conversions |
 | Money and wallets | 015, 017, 023–024 | Precision, key custody and address checks |

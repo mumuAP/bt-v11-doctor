@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0] — 2027-01-01
+
+### Added
+
+- Legacy spellings found in six more public subnet pull requests that move to SDK 11, confirmed against bittensor 11.3.18: `mg.n`, the v10 per-neuron metagraph arrays (`incentive`, `consensus`, `emission`, `stake`, `total_stake`, `alpha_stake`, `tao_stake`, `validator_trust` and others), `mg.identities`, `mg.hparams`, `bt.AxonInfo`, `bt.TerminalInfo` and `sub.chain_endpoint`. They reuse existing rule IDs, so there are still 36 rules. Metagraph names are only reported on receivers that look like a metagraph.
+- [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md) now covers eleven pull requests and measures how many findings `fix` removes from their pre-migration code.
+- Seven regression tests for the new spellings and edits.
+
+### Changed
+
+- Opt-in `fix --unsafe` edits beyond logging: `Keypair` imports move to `bittensor.sp_core`, `mg.n` becomes `mg.num_uids`, `mg.block.item()` becomes `mg.block`, `sub.get_current_block()` becomes `sub.block`, array `.tolist()` calls become list comprehensions over the neurons (emission and stake values use `Balance.amount`, and so does the existing `mg.S` rewrite, so `float()` keeps working), `log_verbose` is removed from `Subtensor(...)`, and `bt.logging.success`, `bt.logging.trace` and two-argument logging calls are rewritten. Single-argument logging calls that continue on later lines are rewritten by the default pass too.
+- On the pre-migration code of the eleven pull requests, the opt-in pass removes 95 non-logging findings, compared with 30 for 0.5.0. Changed lines flagged rise from 693 to 730.
+- Ten-repository benchmark rerun: 3,494 findings, 2,856 after default edits, 1,504 after the opt-in pass (0.5.0: 3,422, 2,784, 1,599).
+
 ## [0.5.0] — 2026-12-31
 
 ### Added

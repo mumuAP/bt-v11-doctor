@@ -2,7 +2,7 @@
 
 **Find v10 code that will break on v11, check the proposed replacements, and give your coding agent a reviewable worklist.**
 
-[Watch the demo](https://mumuap.github.io/bt-v11-doctor/demo-v3.mp4) · [Real subnet benchmark](BENCHMARK.md) · [GitHub Action usage](#ci-and-code-scanning) · [Action definition](action.yml)
+[Watch the demo](https://mumuap.github.io/bt-v11-doctor/demo-v4.mp4) · [Real subnet benchmark](BENCHMARK.md) · [GitHub Action usage](#ci-and-code-scanning) · [Action definition](action.yml)
 
 [Try the browser demo](https://mumuap.github.io/bt-v11-doctor/) · [Official migration guide](https://www.bittensor.com/docs/migration) · [MIT license](LICENSE)
 
@@ -16,7 +16,7 @@ Migration Doctor checks those assumptions before anyone runs the project. Its CL
 
 [Five-minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md) · [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)
 
-Version 0.6.0 adds more legacy metagraph and subtensor spellings found in public subnet migrations to SDK 11, and extends the opt-in `fix --unsafe` edits beyond logging: `Keypair` imports, `mg.n`, `mg.block.item()`, `sub.get_current_block()`, array `.tolist()` calls, `log_verbose` and multiline or two-argument logging calls. It checks eleven public migration pull requests and documents the result in [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md). Version 0.5.0 added the spellings found in the first five of those pull requests. The public site is built from main and includes the browser scanner with the Pyodide worker and file picker. The linked demo-v3.mp4 shows the 0.4.0 release, which has the same commands and output formats; the earlier demo.mp4 and demo-v2.mp4 are kept in docs/.
+Version 0.6.0 adds more legacy metagraph and subtensor spellings found in public subnet migrations to SDK 11, and extends the opt-in `fix --unsafe` edits beyond logging: `Keypair` imports, `mg.n`, `mg.block.item()`, `sub.get_current_block()`, array `.tolist()` calls, `log_verbose` and multiline or two-argument logging calls. It checks eleven public migration pull requests and documents the result in [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md). Version 0.5.0 added the spellings found in the first five of those pull requests. The public site is built from main and includes the browser scanner with the Pyodide worker and file picker. The linked demo-v4.mp4 shows the 0.6.0 release; the earlier demo.mp4, demo-v2.mp4 and demo-v3.mp4 are kept in docs/.
 
 ### Installation and CLI
 

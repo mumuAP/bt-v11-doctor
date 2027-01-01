@@ -2,7 +2,7 @@
 
 Use a local **v0.6.0 checkout of main** (or the v0.6.0 release) with Python 3.10+ and an activated virtual environment. The public playground is built from main and serves 0.6.0. No wallet, SDK, node or test funds are required.
 
-The video demo-v3.mp4 shows v0.4.0; demo-v2.mp4 predates it.
+The video demo-v4.mp4 shows v0.6.0; demo-v3.mp4 shows v0.4.0 and demo-v2.mp4 predates it.
 
 ## Minute 1 • Install and compare
 

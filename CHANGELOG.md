@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Optional browser parity check no longer depends on the user's cached catalog. It compares identical catalogs on both sides and also checks a refreshed catalog.
+
 ## [0.6.0] — 2027-01-01
 
 ### Added

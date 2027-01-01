@@ -70,7 +70,7 @@ Of the 1,990 findings removed across both 0.6.0 passes, 1,899 are SDK logging fi
 
 ## Reproduction and limits
 
-The 0.6.0 scanner (working tree based on `da84fbc`) processed temporary copies of GitHub archives checked against the fixed commit IDs. No subnet code ran. Each elapsed time covers the initial scan only, with up to four concurrent jobs. Scheduling, machine load and cache state affect these single observations.
+The 0.6.0 scanner at `6423ac6f3973954269cb9cf067416b07b94ca044` processed temporary copies of GitHub archives checked against the fixed commit IDs. No subnet code ran. Each elapsed time covers the initial scan only, with up to four concurrent jobs. Scheduling, machine load and cache state affect these single observations.
 
 The default pass applied 638 edits. The opt-in pass applied 1351 additional edits. A replacement can clear multiple findings. Both passes compared preview and applied counts, checked that no file/rule/symbol multiplicity or issue count increased and required a second preview with zero proposed edits. All ten checkouts passed these checks. Static checks cannot establish functional equivalence. The opt-in changes require human review of argument conventions, types and array consumers.
 

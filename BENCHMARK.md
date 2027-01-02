@@ -2,7 +2,7 @@
 
 Linux, 2027-01-02 UTC. [Pinned revisions](benchmarks/targets.json) / [Full per-repository data](benchmarks/results.json) / [Archived v0.3.0 baseline](benchmarks/results-v0.3.0.json)
 
-The current checkout still reports version 0.6.0. It found 3,494 issues in 922 files across ten MIT repositories. Applying the default edits left 2,856. The additional opt-in pass left 1,062. The 0.6.0 release run on the same pins found 3,494 and left 2,856 and 1,504. Zero files were reported incomplete. These are static findings including examples, tests and documentation.
+Version 0.7.0 found 3,494 issues in 922 files across ten MIT repositories. Applying the default edits left 2,856. The additional opt-in pass left 1,062. The 0.6.0 release run on the same pins found 3,494 and left 2,856 and 1,504. Zero files were reported incomplete. These are static findings including examples, tests and documentation.
 
 | Category | Initial | After safe | After safe + unsafe |
 | --- | ---: | ---: | ---: |

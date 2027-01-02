@@ -12,21 +12,21 @@ A subnet maintainer can change a version pin in seconds. The harder part is find
 
 Migration Doctor checks those assumptions before anyone runs the project. Its CLI and read-only MCP server use the **Python 3.10+ standard library**. Native Windows works for both. The v11 SDK itself targets Python 3.10–3.14 and requires WSL on Windows. No wallet, Docker daemon or SDK installation is needed for the checks.
 
-## Version 0.6.0
+## Version 0.7.0
 
 [Five-minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md) · [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)
 
-Version 0.6.0 adds more legacy metagraph and subtensor spellings found in public subnet migrations to SDK 11, and extends the opt-in `fix --unsafe` edits beyond logging: `Keypair` imports, `mg.n`, `mg.block.item()`, `sub.get_current_block()`, array `.tolist()` calls, `log_verbose` and multiline or two-argument logging calls. It checks eleven public migration pull requests and documents the result in [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md). Version 0.5.0 added the spellings found in the first five of those pull requests. The current unreleased checkout keeps version 0.6.0 and adds wider opt-in rewrites, `verify-runtime` and `check-sdk`. The public site is built from main and includes the browser scanner with the Pyodide worker and file picker. The linked demo-v4.mp4 shows the 0.6.0 release; the earlier demo.mp4, demo-v2.mp4 and demo-v3.mp4 are kept in docs/.
+Version 0.7.0 widens the opt-in `fix --unsafe` edits for unambiguous metagraph fields, read-only client calls and btcli flags checked against bittensor 11.3.18. It adds `verify-runtime` for an installed v11 SDK and `check-sdk` for replacement declarations in another release. Version 0.6.0 added more legacy metagraph and subtensor spellings and the earlier opt-in edits beyond logging. It checks eleven public migration pull requests and documents the result in [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md). The public site is built from main and includes the browser scanner with the Pyodide worker and file picker. The linked demo-v4.mp4 shows the 0.6.0 release; the earlier demo.mp4, demo-v2.mp4 and demo-v3.mp4 are kept in docs/.
 
 ### Installation and CLI
 
-Install the v0.6.0 release with Python 3.10 or newer.
+Install the v0.7.0 release with Python 3.10 or newer.
 
 ```sh
-python -m pip install https://github.com/mumuAP/bt-v11-doctor/releases/download/v0.6.0/bt_v11_doctor-0.6.0-py3-none-any.whl
+python -m pip install https://github.com/mumuAP/bt-v11-doctor/releases/download/v0.7.0/bt_v11_doctor-0.7.0-py3-none-any.whl
 ```
 
-Or install straight from the release tag: `python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.6.0`. With [uv](https://docs.astral.sh/uv/) you can run it without installing: `uvx --from git+https://github.com/mumuAP/bt-v11-doctor@v0.6.0 bt-v11-doctor scan .` (checked with uv 0.13.8 on Linux). The package is not on PyPI. To work from a checkout of main:
+Or install straight from the release tag: `python -m pip install git+https://github.com/mumuAP/bt-v11-doctor.git@v0.7.0`. With [uv](https://docs.astral.sh/uv/) you can run it without installing: `uvx --from git+https://github.com/mumuAP/bt-v11-doctor@v0.7.0 bt-v11-doctor scan .` (checked with uv 0.13.8 on Linux). The package is not on PyPI. This branch prepares 0.7.0; the GitHub release and tag are not created by this change. To work from a checkout:
 
 ```sh
 git clone https://github.com/mumuAP/bt-v11-doctor.git
@@ -72,7 +72,7 @@ An error can fail CI even if the readiness label is NEEDS-MIGRATION. SARIF 2.1.0
 Use [the composite action](action.yml) after checkout and setup-python. The [full workflow example](docs/sarif-workflow.yml) uploads SARIF even when findings fail the gate. Enable code scanning and grant `security-events: write` to upload. Fork PRs may have read-only permissions. Pin the action to a reviewed commit for production.
 
 ```yaml
-- uses: mumuAP/bt-v11-doctor@v0.6.0
+- uses: mumuAP/bt-v11-doctor@v0.7.0
   with:
     path: .
     fail-on: blocker
@@ -85,14 +85,14 @@ For local pre-commit runs, add this repository entry to your hook configuration.
 ```yaml
 repos:
   - repo: https://github.com/mumuAP/bt-v11-doctor
-    rev: v0.6.0  # Replace with a reviewed commit for reproducibility.
+    rev: v0.7.0  # Replace with a reviewed commit for reproducibility.
     hooks:
       - id: bt-v11-doctor
 ```
 
 ### Real subnet benchmark
 
-The current checkout still reports version 0.6.0. On the same ten MIT repositories it found 3,494 issues in 922 files. Applying the default edits left 2,856. The additional opt-in pass left 1,062. Zero files were reported incomplete. These are static findings including examples, tests and documentation. Of the 2,432 findings removed across both passes, 1,935 are SDK logging findings. Non-logging findings fell from 1,004 to 507 (0.6.0 release: 1,004 to 913). The remaining findings still need manual review. On the pre-migration code of eleven public SDK 11 migration pull requests, the opt-in pass removes 165 non-logging findings, compared with 95 for the 0.6.0 release (see [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)).
+Version 0.7.0 found 3,494 issues in 922 files across the same ten MIT repositories. Applying the default edits left 2,856. The additional opt-in pass left 1,062. Zero files were reported incomplete. These are static findings including examples, tests and documentation. Of the 2,432 findings removed across both passes, 1,935 are SDK logging findings. Non-logging findings fell from 1,004 to 507 (0.6.0 release: 1,004 to 913). The remaining findings still need manual review. On the pre-migration code of eleven public SDK 11 migration pull requests, the opt-in pass removes 165 non-logging findings, compared with 95 for the 0.6.0 release (see [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)).
 
 | Category | Initial | After safe | After safe + unsafe |
 | --- | ---: | ---: | ---: |

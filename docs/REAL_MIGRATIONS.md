@@ -1,6 +1,6 @@
 # Real migrations to SDK 11
 
-Updated 2027-01-01 UTC for 0.6.0: six more public pull requests and the effect of `fix` are covered in [the 0.6.0 section](#version-060-six-more-pull-requests-and-fix-coverage). The 0.5.0 measurements below are unchanged.
+Updated 2027-01-02 UTC for 0.7.0: wider opt-in edits are covered in [the 0.7.0 section](#version-070-wider-opt-in-edits). The 0.6.0 and 0.5.0 measurements below are unchanged.
 
 Measured 2026-12-31 UTC on Linux. This page checks Migration Doctor against public pull requests in which a project moved its own code from an older bittensor SDK to SDK 11. The ten-repository [benchmark](../BENCHMARK.md) measures pinned v9/v10 code. This page instead compares the code before and after a migration written by the project itself.
 
@@ -128,11 +128,11 @@ New findings that remain after migration are mostly compatibility layers that ke
 
 All of these are review edits. `.amount` is the number in the balance's own currency, which matches the float arrays v10 built from these values, but code that relied on `Balance` methods or on tensor operations still needs a manual check.
 
-## Unreleased checkout: wider opt-in edits
+## Version 0.7.0: wider opt-in edits
 
 Measured 2027-01-02 UTC on Linux, with the same eleven base revisions. No pull request was opened, commented on or modified, and no downloaded code was imported or executed. Counts are findings in Python files.
 
-| Pass | 0.6.0 release | Current checkout |
+| Pass | 0.6.0 release | 0.7.0 |
 | --- | ---: | ---: |
 | Before any edit | 929 | 929 |
 | After default edits | 858 | 858 |
@@ -140,7 +140,7 @@ Measured 2027-01-02 UTC on Linux, with the same eleven base revisions. No pull r
 | Non-logging findings before | 594 | 594 |
 | Non-logging findings after opt-in edits | 499 | 429 |
 
-The current checkout removes 165 non-logging findings with the opt-in pass, compared with 95 for the 0.6.0 release. The extra removals come from unambiguous metagraph arrays and subscripts, additional read-only client calls, and checked btcli flags. Config / `add_args`, fund-moving calls, `is_hotkey_registered`, `mg.sync()`, `bt.metagraph(...)` and `mg.axons[uid].is_serving` stay manual.
+Version 0.7.0 removes 165 non-logging findings with the opt-in pass, compared with 95 for the 0.6.0 release. The extra removals come from unambiguous metagraph arrays and subscripts, additional read-only client calls, and checked btcli flags. Config / `add_args`, fund-moving calls, `is_hotkey_registered`, `mg.sync()`, `bt.metagraph(...)` and `mg.axons[uid].is_serving` stay manual.
 
 | Pull request | Non-logging before | After opt-in edits |
 | --- | ---: | ---: |

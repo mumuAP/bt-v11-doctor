@@ -16,16 +16,16 @@ Of the 2,432 findings removed across both passes, 1,935 are SDK logging findings
 
 | Pinned repository | Files | Errors | Warnings | Initial | Safe remaining | Opt-in remaining | Scan ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [bittensor-subnet-template](https://github.com/RaoFoundation/bittensor-subnet-template/tree/539b77c30d60dea236ab1c48a3bde7f495caf516) | 50 | 104 | 256 | 360 | 344 | 83 | 131.05 |
-| [data-universe](https://github.com/macrocosm-os/data-universe/tree/45adf5a142a19194b30f438f26bb050812911a3e) | 165 | 120 | 700 | 820 | 694 | 265 | 1430.12 |
-| [Zeus](https://github.com/Orpheus-AI/Zeus/tree/f4d7826a6bab0d714ed2f91a9f4c686284ec3266) | 63 | 97 | 327 | 424 | 366 | 69 | 909.43 |
-| [taohash](https://github.com/latent-to/taohash/tree/1d75f40250102337dc0651a5e762698dbcbd75e4) | 82 | 53 | 44 | 97 | 95 | 69 | 825.0 |
-| [omegalabs-bittensor-subnet](https://github.com/omegalabsinc/omegalabs-bittensor-subnet/tree/b944654004fecf8a281ffef44027175d29d12847) | 105 | 111 | 339 | 450 | 364 | 123 | 1400.14 |
-| [subnet-2](https://github.com/inference-labs-inc/subnet-2/tree/5019f7be77793c3593ccb78cb1d3510ee117a94a) | 29 | 0 | 28 | 28 | 28 | 0 | 452.89 |
-| [time-series-prediction-subnet](https://github.com/taoshidev/time-series-prediction-subnet/tree/5660ff464526daaf2fe2d63e6d0a5ad1416071f5) | 110 | 39 | 136 | 175 | 175 | 145 | 1422.86 |
-| [apex](https://github.com/macrocosm-os/apex/tree/1ca51f65e3de62c060d47185c465f3e76d9503c6) | 131 | 28 | 13 | 41 | 41 | 22 | 1725.93 |
-| [pretraining](https://github.com/macrocosm-os/pretraining/tree/2def63f8c860cd51b74398f4101bede799b0010d) | 47 | 39 | 6 | 45 | 45 | 37 | 351.03 |
-| [bitmind-subnet](https://github.com/BitMind-AI/bitmind-subnet/tree/5fd96727b8f41d8376348f6dd8a11cd5069bce45) | 140 | 106 | 948 | 1054 | 704 | 249 | 1538.84 |
+| [bittensor-subnet-template](https://github.com/RaoFoundation/bittensor-subnet-template/tree/539b77c30d60dea236ab1c48a3bde7f495caf516) | 50 | 104 | 256 | 360 | 344 | 83 | 120.87 |
+| [data-universe](https://github.com/macrocosm-os/data-universe/tree/45adf5a142a19194b30f438f26bb050812911a3e) | 165 | 120 | 700 | 820 | 694 | 265 | 1865.31 |
+| [Zeus](https://github.com/Orpheus-AI/Zeus/tree/f4d7826a6bab0d714ed2f91a9f4c686284ec3266) | 63 | 97 | 327 | 424 | 366 | 69 | 629.72 |
+| [taohash](https://github.com/latent-to/taohash/tree/1d75f40250102337dc0651a5e762698dbcbd75e4) | 82 | 53 | 44 | 97 | 95 | 69 | 584.16 |
+| [omegalabs-bittensor-subnet](https://github.com/omegalabsinc/omegalabs-bittensor-subnet/tree/b944654004fecf8a281ffef44027175d29d12847) | 105 | 111 | 339 | 450 | 364 | 123 | 1513.24 |
+| [subnet-2](https://github.com/inference-labs-inc/subnet-2/tree/5019f7be77793c3593ccb78cb1d3510ee117a94a) | 29 | 0 | 28 | 28 | 28 | 0 | 589.95 |
+| [time-series-prediction-subnet](https://github.com/taoshidev/time-series-prediction-subnet/tree/5660ff464526daaf2fe2d63e6d0a5ad1416071f5) | 110 | 39 | 136 | 175 | 175 | 145 | 1759.09 |
+| [apex](https://github.com/macrocosm-os/apex/tree/1ca51f65e3de62c060d47185c465f3e76d9503c6) | 131 | 28 | 13 | 41 | 41 | 22 | 1350.1 |
+| [pretraining](https://github.com/macrocosm-os/pretraining/tree/2def63f8c860cd51b74398f4101bede799b0010d) | 47 | 39 | 6 | 45 | 45 | 37 | 817.41 |
+| [bitmind-subnet](https://github.com/BitMind-AI/bitmind-subnet/tree/5fd96727b8f41d8376348f6dd8a11cd5069bce45) | 140 | 106 | 948 | 1054 | 704 | 249 | 1176.42 |
 
 ## Findings by rule
 
@@ -70,7 +70,7 @@ Of the 2,432 findings removed across both passes, 1,935 are SDK logging findings
 
 ## Reproduction and limits
 
-The scanner at `f41b2b73428cadea704cfa8421b94b7cff444337` processed temporary copies of GitHub archives checked against the fixed commit IDs. No subnet code ran. Each elapsed time covers the initial scan only, with up to four concurrent jobs. Scheduling, machine load and cache state affect these single observations.
+The scanner at `76f39f15736ddbbaf423c0264e8be6169721eaf5` processed temporary copies of GitHub archives checked against the fixed commit IDs. No subnet code ran. Each elapsed time covers the initial scan only, with up to four concurrent jobs. Scheduling, machine load and cache state affect these single observations.
 
 The default pass applied 638 edits. The opt-in pass applied 1,797 additional edits. A replacement can clear multiple findings. Both passes compared preview and applied counts, checked that no file/rule/symbol multiplicity or issue count increased and required a second preview with zero proposed edits. All ten checkouts passed these checks. Static checks cannot establish functional equivalence. The opt-in changes require human review of argument conventions, types and array consumers.
 

@@ -119,9 +119,10 @@ def fix(path, apply=False, *, unsafe=False, select=None, diff_out=None):
             continue
         py = file.suffix.lower() == ".py"
         env = file.name.startswith(".env")
-        if not (env or py or file.match("requirements*.txt")):
+        flags = unsafe and any(f["id"] == "BTV11-019" for f in findings if f["file"] == rel)
+        if not (env or py or file.match("requirements*.txt") or flags):
             continue
-        if not py and not env and (report["issues"] or any(
+        if not py and not env and not flags and (report["issues"] or any(
                 f["id"] in ("BTV11-018", "BTV11-026") for f in findings)):
             continue
         if linked(file) or not file.resolve().is_relative_to(root.resolve()):
@@ -150,6 +151,20 @@ def fix(path, apply=False, *, unsafe=False, select=None, diff_out=None):
                 covered.add((rel, i+1, rid))
             if insertion is not None:
                 updated.insert(insertion, "import logging\n")
+            applied += len(spans)
+            redacted += len(spans)
+        elif flags and not env and not file.match("requirements*.txt"):
+            try:
+                plan = rewrite.flag_plan(text, hits, selected)
+            except (ValueError, UnicodeError):
+                continue
+            if not plan:
+                continue
+            after, spans = plan
+            for i, _, _, new, rid, name in spans:
+                masked[i] = name + ".<redacted>\n"
+                updated[i] = rid + " review replacement.<redacted>\n"
+                covered.add((rel, i+1, rid))
             applied += len(spans)
             redacted += len(spans)
         else:
@@ -196,6 +211,9 @@ def fix(path, apply=False, *, unsafe=False, select=None, diff_out=None):
     if report["issues"]:
         output.append("# Incomplete scan. Review scan issues before continuing.\n")
     output.append(review_templates(edits.templates(skipped)))
+    if unsafe:
+        from . import rewrite
+        output.append(rewrite.argparse_drafts(skipped))
     label = "applied" if apply else "would_apply"
     output.append(f"{label}={applied} skipped_manual_review={len(skipped)} redacted_secrets={redacted}\n")
     return "".join(output)
@@ -226,6 +244,10 @@ def tasks(path, out=None):
     examples = edits.templates(items)
     if examples:
         lines.append(review_templates(examples))
+    from .rewrite import argparse_drafts
+    draft = argparse_drafts(items)
+    if draft:
+        lines.append(draft.rstrip())
     dest.mkdir(parents=True, exist_ok=True)
     outputs = {dest / "MIGRATION_TASKS.md": "\n".join(lines),
                dest / "MIGRATION_TASKS.json": json.dumps(

@@ -16,7 +16,7 @@ Migration Doctor checks those assumptions before anyone runs the project. Its CL
 
 [Five-minute review](OUTSIDE_TESTER_GUIDE.md) · [Coverage and synthetic labels](docs/COVERAGE.md) · [Team and agent API](docs/API.md) · [Changelog](CHANGELOG.md) · [Go to market](docs/GO_TO_MARKET.md) · [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)
 
-Version 0.6.0 adds more legacy metagraph and subtensor spellings found in public subnet migrations to SDK 11, and extends the opt-in `fix --unsafe` edits beyond logging: `Keypair` imports, `mg.n`, `mg.block.item()`, `sub.get_current_block()`, array `.tolist()` calls, `log_verbose` and multiline or two-argument logging calls. It checks eleven public migration pull requests and documents the result in [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md). Version 0.5.0 added the spellings found in the first five of those pull requests. The public site is built from main and includes the browser scanner with the Pyodide worker and file picker. The linked demo-v4.mp4 shows the 0.6.0 release; the earlier demo.mp4, demo-v2.mp4 and demo-v3.mp4 are kept in docs/.
+Version 0.6.0 adds more legacy metagraph and subtensor spellings found in public subnet migrations to SDK 11, and extends the opt-in `fix --unsafe` edits beyond logging: `Keypair` imports, `mg.n`, `mg.block.item()`, `sub.get_current_block()`, array `.tolist()` calls, `log_verbose` and multiline or two-argument logging calls. It checks eleven public migration pull requests and documents the result in [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md). Version 0.5.0 added the spellings found in the first five of those pull requests. The current unreleased checkout keeps version 0.6.0 and adds wider opt-in rewrites, `verify-runtime` and `check-sdk`. The public site is built from main and includes the browser scanner with the Pyodide worker and file picker. The linked demo-v4.mp4 shows the 0.6.0 release; the earlier demo.mp4, demo-v2.mp4 and demo-v3.mp4 are kept in docs/.
 
 ### Installation and CLI
 
@@ -54,6 +54,8 @@ py -m unittest discover -v
 | explain RULE | Look up a rule |
 | init-agent | Print an AGENTS.md snippet |
 | vectors | Offline btauth/1 checks |
+| check-sdk | --target VERSION, optional --baseline VERSION, --json |
+| verify-runtime | Needs an installed bittensor 11 SDK; imports migrated samples |
 
 ### CI and code scanning
 
@@ -90,13 +92,13 @@ repos:
 
 ### Real subnet benchmark
 
-Version 0.6.0 found 3,494 issues in 922 files across ten MIT repositories. Applying the default edits left 2,856. The additional opt-in pass left 1,504. Zero files were reported incomplete. These are static findings including examples, tests and documentation. Most of the reduction is still logging: of the 1,990 findings removed across both passes, 1,899 are SDK logging findings, while non-logging findings fell from 1,004 to 913 (0.5.0: 932 to 893). The remaining findings, including most non-logging ones, still need manual review. On the pre-migration code of eleven public SDK 11 migration pull requests, the opt-in pass removes 95 non-logging findings, compared with 30 for 0.5.0 (see [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)).
+The current checkout still reports version 0.6.0. On the same ten MIT repositories it found 3,494 issues in 922 files. Applying the default edits left 2,856. The additional opt-in pass left 1,062. Zero files were reported incomplete. These are static findings including examples, tests and documentation. Of the 2,432 findings removed across both passes, 1,935 are SDK logging findings. Non-logging findings fell from 1,004 to 507 (0.6.0 release: 1,004 to 913). The remaining findings still need manual review. On the pre-migration code of eleven public SDK 11 migration pull requests, the opt-in pass removes 165 non-logging findings, compared with 95 for the 0.6.0 release (see [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md)).
 
 | Category | Initial | After safe | After safe + unsafe |
 | --- | ---: | ---: | ---: |
-| SDK logging | 2490 | 1854 | 591 |
-| Other | 1004 | 1002 | 913 |
-| Total | 3494 | 2856 | 1504 |
+| SDK logging | 2490 | 1854 | 555 |
+| Other | 1004 | 1002 | 507 |
+| Total | 3494 | 2856 | 1062 |
 
 The v0.3.0 scan of the same pins found 3,283 issues and left 2,648 after its default pass. Expanded detection changes the denominator. Use the before and after columns within each run to measure the effect of edits.
 
@@ -117,8 +119,8 @@ How the project maps to the official [Track 2 criteria](https://www.hackquest.io
 | Criterion | Weight | Where to check |
 | --- | ---: | --- |
 | Problem relevance and significance | 10% | Moving v9/v10 subnet code to SDK 11 is a current ecosystem task. [Real migrations to SDK 11](docs/REAL_MIGRATIONS.md) uses eleven public migration pull requests as evidence. |
-| Practical utility and impact | 25% | Finds legacy usage, previews tiered edits, writes migration tasks and a scaffold. On eleven real migrations, 0.6.0 flags 730 of the lines those migrations changed, up from 693 with 0.5.0, and its opt-in edits remove 95 non-logging findings in their pre-migration code, up from 30. |
-| Technical execution and reliability | 25% | 215 unit tests, CI on Linux and Windows, rollback on write failure, read-only MCP tools, pinned SDK 11.3.18 index. |
+| Practical utility and impact | 25% | Finds legacy usage, previews tiered edits, writes migration tasks and a scaffold. On eleven real migrations, the scanner still flags 730 of the lines those migrations changed, and the opt-in edits now remove 165 non-logging findings in their pre-migration code, up from 95 in the 0.6.0 release. |
+| Technical execution and reliability | 25% | 226 unit tests, CI on Linux and Windows, rollback on write failure, read-only MCP tools, pinned SDK 11.3.18 index, optional `verify-runtime` against an installed v11 SDK, and optional `check-sdk` declaration comparison. |
 | Originality and differentiation | 10% | Migration to the native v11 API with reviewable edits, rather than a compatibility shim. [Comparison with related tools](docs/COMPARISON.md), including btbump and the Subnet Launch Readiness Auditor. |
 | Developer experience and ease of adoption | 15% | pip from the release wheel, `uvx` from the release tag, browser playground, five-minute review guide, GitHub Action and pre-commit hook. |
 | Interoperability and extensibility | 15% | SARIF and GitHub annotations, Python API, plugin hook, 8 read-only MCP tools, stable JSON fields. |
@@ -245,7 +247,7 @@ CLI scans default to offline. `--live-rpc` reads the latest header and runtime v
 
 ## Safe edits and agent handoff
 
-Start with the redacted preview. Default edits cover direct wallet and network environment renames, isolated split requirements and simple logging calls. A custom level or ambiguous binding can prevent a logging rewrite. With **--unsafe**, the tool can migrate standard calls in mixed logging files, simple graph reads, selected one-to-one SDK reads, direct Wallet imports and extrinsic_fee. Review types, units and behavior before applying.
+Start with the redacted preview. Default edits cover direct wallet and network environment renames, isolated split requirements and simple logging calls. A custom level or ambiguous binding can prevent a logging rewrite. With **--unsafe**, the tool can migrate standard calls in mixed logging files, unambiguous metagraph fields and subscripts, selected read-only client calls, checked btcli flags, direct Wallet imports and extrinsic_fee. Config and `add_args` findings get an argparse draft in the preview; they are not rewritten. `--name`, `--hotkey`, `--chain` and `--proxy` stay manual. Fund-moving calls stay manual. Review types, units and behavior before applying.
 
 ```sh
 bt-v11-doctor fix ./subnet --dry-run
@@ -290,7 +292,9 @@ Reports include filenames and matched public identifiers. Keep private project r
 - Run `python -m unittest discover`, `python scripts/smoke.py` and `node scripts/test_preview.cjs`. The [team guide](docs/API.md) explains suppression, stable fingerprints, baseline filtering and trusted plugins.
 - The browser loads [Pyodide 0.27.7](https://github.com/pyodide/pyodide/tree/0.27.7) (MPL-2.0) from jsDelivr inside a worker. Uploaded content stays local. A blocked download leaves pattern preview only. Limit batches to 50 files and 2 MB. The UI displays up to 150 findings. ZIP compression must be stored or deflated. Use public examples.
 - Run `python export_web.py` to refresh hints and the scanner bundle. For a local parity check use `npm install --prefix .local/pyweb --ignore-scripts pyodide@0.27.7` followed by `node scripts/test_web_ast.cjs`. Node and the web runtime are optional test tools. The parity check runs the CLI with a temporary home directory, first comparing the bundled snapshot and then comparing the same refreshed catalog on both sides.
-- Aliasing, shadowed names, indirect policies and dynamic calls can defeat static checks. Suppression and changed-file scans intentionally omit evidence. The synthetic case has only been validated statically. No live SDK import, signing, deployment or end-to-end service test is claimed.
+- Aliasing, shadowed names, indirect policies and dynamic calls can defeat static checks. Suppression and changed-file scans intentionally omit evidence.
+- `verify-runtime` was run on this checkout with bittensor 11.3.18 installed. It imported three rewritten read-only samples, checked replacement call parameters on `balances.get`, `subnets.metagraph`, `subnets.info` and the `min_allowed_weights` registry read, and compared the rewritten observe() sample with a hand-migrated copy. It did not read Finney, sign, deploy or run a subnet end to end.
+- `check-sdk --target VERSION` downloads the named PyPI wheel, checks its SHA-256 and compares watched replacement declarations with the bundled 11.3.18 index. On 2027-01-02, 11.3.18 was still the latest release. Comparing 11.3.18 with 11.3.17 found no watched declaration change. Comparing 11.3.18 with 11.0.0 found 11 signature changes and a `BurnedRegister` wrap change from `burned_register` to `register_limit`. The check does not execute chain calls.
 - The Python core has no runtime dependencies. FastAPI, Pydantic, httpx and the SDK appear in application examples only. Install and test them separately in your own environment before use.
 
 ## License

@@ -2,9 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in `fix --unsafe` rewrites for unambiguous metagraph arrays and subscripts, `mg.n.item()`, `mg.has_hotkey(...)`, additional read-only client calls, `chain_endpoint`, and btcli flags checked one by one against bittensor 11.3.18. `--name`, `--hotkey`, `--chain`, `--proxy` and fund-moving calls stay manual. Remaining `Config` / `add_args` findings get an argparse draft in the preview.
+- `check-sdk --target VERSION` downloads a PyPI wheel, checks SHA-256 and reports whether watched v11 replacement declarations still exist or changed signature. `BurnedRegister` wraps are compared separately.
+- `verify-runtime` imports rewritten samples when bittensor 11 is installed and checks replacement call parameters.
+
 ### Fixed
 
 - Optional browser parity check no longer depends on the user's cached catalog. It compares identical catalogs on both sides and also checks a refreshed catalog.
+- An opt-in logging rewrite that overlapped another rewrite on the same line no longer skips the whole file.
+
+### Changed
+
+- Ten-repository benchmark rerun: 3,494 findings, 2,856 after default edits, 1,062 after the opt-in pass. Non-logging findings fell from 1,004 to 507.
+- On the eleven public migration pull requests, the opt-in pass removes 165 non-logging findings, compared with 95 for the 0.6.0 release.
 
 ## [0.6.0] — 2027-01-01
 

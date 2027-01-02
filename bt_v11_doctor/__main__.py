@@ -46,6 +46,11 @@ def main():
     skeleton.add_argument("--out", required=True)
     server = commands.add_parser("mcp", help="Run a read-only stdio server")
     server.add_argument("--root", default=".")
+    sdk = commands.add_parser("check-sdk", help="Compare v11 replacement declarations with another SDK release")
+    sdk.add_argument("--target", required=True, help="PyPI bittensor version to inspect")
+    sdk.add_argument("--baseline", default=None, help="Baseline version; default is the bundled 11.3.18 index")
+    sdk.add_argument("--json", action="store_true")
+    commands.add_parser("verify-runtime", help="Import migrated samples against an installed bittensor v11 SDK")
     args = parser.parse_args()
     try:
         if args.cmd in ("explain", "init-agent"):
@@ -63,6 +68,29 @@ def main():
             print(scaffold(args.path, args.out), "models generated for review. Configure auth and implement TODOs.")
         if args.cmd == "mcp":
             return mcp.serve(args.root)
+        if args.cmd == "check-sdk":
+            from .versions import PINNED, check
+            data = check(args.target, args.baseline or PINNED)
+            if args.json:
+                print(json.dumps(data, indent=2))
+            else:
+                print(f"baseline {data['baseline']} sha256 {data['baseline_sha256']}")
+                print(f"target {data['target']} sha256 {data['target_sha256']}")
+                print(f"watched {data['watched']} unchanged {data['unchanged']} changed {len(data['changed'])}")
+                for row in data["changed"]:
+                    print(row["status"], row["path"])
+                intent = data.get("intents", {}).get("BurnedRegister")
+                if intent:
+                    print("BurnedRegister wraps", intent["baseline"], "->", intent["target"])
+                if data["missing_from_baseline"]:
+                    print("not in baseline index:", ", ".join(data["missing_from_baseline"]))
+                print(data["note"])
+            return int(bool(data["changed"]))
+        if args.cmd == "verify-runtime":
+            from .runtime import verify
+            data = verify()
+            print(json.dumps(data, indent=2))
+            return int(not data["ok"])
         if args.cmd == "doctor":
             data = actions.doctor(args.path)
             if args.json:
